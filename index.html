@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Explore America – All 50 States Homeschool Book</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0D1B2A;--gold:#C8860A;--gold-light:#FFF3DC;--forest:#2D6A4F;--forest-light:#E8F5EE;
+  --sky:#1A6FA8;--sky-light:#E6F1FB;--coral:#C84B2D;--coral-light:#FAECE7;
+  --page:#F7F4EF;--white:#FFFFFF;--border:#E2DDD5;--text:#1A1A1A;--muted:#666;--faint:#999;
+  --radius:10px;--radius-lg:14px;--shadow:0 2px 8px rgba(0,0,0,.09);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--page);color:var(--text);min-height:100vh}
+
+/* HEADER */
+.app-header{background:var(--navy);color:#fff;padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;position:sticky;top:0;z-index:50}
+.app-logo{font-family:Georgia,serif;font-size:1.25rem;font-weight:normal;display:flex;align-items:center;gap:.5rem}
+.app-logo span{opacity:.7;font-size:.85rem}
+.header-nav{display:flex;gap:.5rem;flex-wrap:wrap}
+.nav-btn{padding:.4rem .85rem;border-radius:20px;border:1.5px solid rgba(255,255,255,.25);background:transparent;color:#fff;font-size:.8rem;cursor:pointer;transition:all .15s}
+.nav-btn:hover,.nav-btn.active{background:#fff;color:var(--navy)}
+
+/* CONTROLS */
+.controls-bar{background:#fff;border-bottom:1px solid var(--border);padding:.85rem 1.5rem;display:flex;flex-wrap:wrap;gap:.65rem;align-items:center;position:sticky;top:57px;z-index:40}
+.search-wrap{position:relative;flex:1;min-width:180px}
+.search-wrap svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2}
+#searchInput{width:100%;padding:.45rem .75rem .45rem 34px;border:1px solid var(--border);border-radius:20px;font-size:.85rem;outline:none;transition:border .15s}
+#searchInput:focus{border-color:var(--sky)}
+.region-wrap{display:flex;gap:.4rem;flex-wrap:wrap}
+.rgn{padding:.35rem .75rem;border-radius:20px;border:1px solid var(--border);background:transparent;font-size:.78rem;cursor:pointer;color:var(--muted);transition:all .15s}
+.rgn.on{background:var(--sky);color:#fff;border-color:var(--sky)}
+.progress-bar-wrap{display:flex;align-items:center;gap:.5rem;margin-left:auto}
+.progress-bar-wrap label{font-size:.75rem;color:var(--muted);white-space:nowrap}
+.mini-progress{width:90px;height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+.mini-fill{height:100%;background:var(--forest);border-radius:4px;transition:width .4s}
+.pct{font-size:.75rem;color:var(--forest);font-weight:600}
+
+/* GRID VIEW */
+.grid-wrap{padding:1.25rem 1.5rem}
+.result-count{font-size:.8rem;color:var(--muted);margin-bottom:.75rem}
+.state-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.state-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;cursor:pointer;transition:transform .13s,box-shadow .13s,border-color .13s;position:relative}
+.state-card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:#ccc}
+.state-card.done{border-color:var(--forest);background:var(--forest-light)}
+.card-emoji{font-size:2.25rem;height:72px;display:flex;align-items:center;justify-content:center;background:var(--page)}
+.card-body{padding:.65rem .75rem .75rem}
+.card-name{font-weight:600;font-size:.85rem;color:var(--text)}
+.card-nick{font-size:.7rem;color:var(--muted);font-style:italic;margin-top:1px}
+.card-meta{font-size:.68rem;color:var(--faint);margin-top:.3rem;display:flex;align-items:center;gap:3px}
+.card-badge{display:inline-block;font-size:.62rem;padding:2px 7px;border-radius:10px;margin-top:.35rem;background:var(--sky-light);color:var(--sky);font-weight:600}
+.done-badge{position:absolute;top:6px;right:6px;background:var(--forest);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:.65rem}
+.no-results{padding:3rem;text-align:center;color:var(--muted);font-size:.9rem}
+
+/* DETAIL PANEL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:1rem;overflow-y:auto}
+.detail{background:#fff;border-radius:var(--radius-lg);width:100%;max-width:680px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.18);margin:auto}
+.detail-hero{background:linear-gradient(135deg,var(--navy) 0%,#1a3a55 100%);padding:1.5rem;color:#fff;position:relative}
+.detail-emoji{font-size:3.5rem;line-height:1;display:block;margin-bottom:.5rem}
+.detail-title{font-family:Georgia,serif;font-size:1.6rem;font-weight:normal}
+.detail-nick{opacity:.75;font-size:.9rem;font-style:italic;margin-top:.15rem}
+.detail-close{position:absolute;top:.75rem;right:.75rem;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;border:none;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.detail-close:hover{background:rgba(255,255,255,.35)}
+.detail-pills{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.85rem}
+.d-pill{background:rgba(255,255,255,.15);border-radius:12px;padding:.25rem .65rem;font-size:.75rem}
+
+/* TABS */
+.tab-bar{display:flex;border-bottom:1px solid var(--border);background:#fff;overflow-x:auto}
+.tab{padding:.65rem 1rem;font-size:.8rem;font-weight:600;color:var(--muted);border:none;background:transparent;cursor:pointer;border-bottom:2.5px solid transparent;white-space:nowrap;transition:all .15s}
+.tab.active{color:var(--sky);border-bottom-color:var(--sky)}
+.tab-content{display:none;padding:1.25rem 1.5rem}
+.tab-content.active{display:block}
+
+/* DETAIL SECTIONS */
+.section-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:.5rem;display:flex;align-items:center;gap:.35rem}
+.section-label svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5}
+.history-text{font-size:.9rem;line-height:1.7;color:var(--text)}
+.funfact-box{background:var(--gold-light);border-left:3.5px solid var(--gold);border-radius:0 var(--radius) var(--radius) 0;padding:.85rem 1rem;font-size:.88rem;line-height:1.65;margin-top:.85rem;color:var(--text)}
+.nature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.65rem;margin-top:.5rem}
+.nature-card{background:var(--forest-light);border-radius:var(--radius);padding:.75rem}
+.nature-card-title{font-size:.82rem;font-weight:600;color:var(--forest)}
+.nature-card-desc{font-size:.76rem;color:var(--muted);margin-top:.25rem;line-height:1.5}
+.landmark-list{list-style:none;margin-top:.4rem}
+.landmark-list li{padding:.55rem 0;border-bottom:1px solid var(--border);font-size:.85rem}
+.landmark-list li:last-child{border-bottom:none}
+.landmark-list strong{display:block;color:var(--text)}
+.landmark-list span{color:var(--muted);font-size:.78rem}
+.link-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.4rem}
+.ref-link{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;color:var(--sky);text-decoration:none;padding:.35rem .75rem;border:1px solid var(--sky-light);border-radius:20px;transition:background .15s}
+.ref-link:hover{background:var(--sky-light)}
+
+/* SYMBOLS TAB */
+.symbols-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-top:.4rem}
+.sym-card{background:var(--page);border-radius:var(--radius);padding:.85rem;text-align:center}
+.sym-emoji{font-size:2rem;display:block;margin-bottom:.35rem}
+.sym-type{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.sym-name{font-size:.82rem;font-weight:600;color:var(--text);margin-top:.15rem}
+
+/* PROGRESS TAB */
+.progress-check{display:flex;align-items:center;gap:.75rem;padding:.65rem 0;border-bottom:1px solid var(--border);font-size:.88rem}
+.progress-check:last-child{border-bottom:none}
+.check-box{width:22px;height:22px;border-radius:6px;border:2px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.check-box.checked{background:var(--forest);border-color:var(--forest);color:#fff}
+
+/* QUIZ MODE */
+.quiz-wrap{padding:1.5rem;max-width:600px;margin:0 auto}
+.quiz-header{font-family:Georgia,serif;font-size:1.25rem;margin-bottom:.35rem}
+.quiz-sub{font-size:.82rem;color:var(--muted);margin-bottom:1.25rem}
+.quiz-progress{height:6px;background:var(--border);border-radius:3px;margin-bottom:1.25rem;overflow:hidden}
+.quiz-fill{height:100%;background:var(--sky);border-radius:3px;transition:width .3s}
+.quiz-q{font-size:1rem;font-weight:600;line-height:1.5;margin-bottom:1rem;color:var(--text)}
+.quiz-opts{display:flex;flex-direction:column;gap:.6rem}
+.quiz-opt{padding:.75rem 1rem;border:1.5px solid var(--border);border-radius:var(--radius);cursor:pointer;font-size:.88rem;transition:all .15s;text-align:left;background:#fff}
+.quiz-opt:hover:not(:disabled){border-color:var(--sky);background:var(--sky-light)}
+.quiz-opt.correct{border-color:var(--forest);background:var(--forest-light);color:var(--forest);font-weight:600}
+.quiz-opt.wrong{border-color:var(--coral);background:var(--coral-light);color:var(--coral)}
+.quiz-opt:disabled{cursor:not-allowed}
+.quiz-feedback{margin-top:1rem;padding:.85rem 1rem;border-radius:var(--radius);font-size:.85rem;line-height:1.6}
+.quiz-feedback.right{background:var(--forest-light);color:var(--forest)}
+.quiz-feedback.wrong{background:var(--coral-light);color:var(--coral)}
+.quiz-next{margin-top:.85rem;padding:.65rem 1.5rem;background:var(--navy);color:#fff;border:none;border-radius:20px;cursor:pointer;font-size:.88rem;transition:opacity .15s}
+.quiz-next:hover{opacity:.85}
+.quiz-score{text-align:center;padding:2rem;font-family:Georgia,serif}
+.score-num{font-size:3rem;color:var(--navy);display:block;margin-bottom:.5rem}
+.score-msg{font-size:1rem;color:var(--muted)}
+.quiz-restart{margin-top:1.25rem;padding:.65rem 1.75rem;background:var(--navy);color:#fff;border:none;border-radius:20px;cursor:pointer;font-size:.88rem}
+
+/* WORKSHEET PRINT VIEW */
+.ws-list{padding:1.5rem;display:flex;flex-direction:column;gap:1rem}
+.ws-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.25rem;display:flex;align-items:center;gap:1rem;cursor:pointer;transition:box-shadow .15s}
+.ws-card:hover{box-shadow:var(--shadow)}
+.ws-icon{font-size:2rem;flex-shrink:0}
+.ws-title{font-weight:600;font-size:.92rem}
+.ws-desc{font-size:.8rem;color:var(--muted);margin-top:.2rem}
+.ws-btn{margin-left:auto;padding:.45rem 1rem;background:var(--navy);color:#fff;border:none;border-radius:16px;cursor:pointer;font-size:.78rem;white-space:nowrap}
+
+/* PRINTABLE */
+@media print{
+  .app-header,.controls-bar,.state-grid,.overlay,.tab-bar,.print-hide{display:none!important}
+  .print-area{display:block!important}
+  body{background:#fff}
+}
+.print-area{display:none}
+
+/* RESPONSIVE */
+@media(max-width:500px){
+  .symbols-grid{grid-template-columns:repeat(2,1fr)}
+  .nature-grid{grid-template-columns:1fr}
+  .detail-title{font-size:1.25rem}
+  .state-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="app-logo">🇺🇸 Explore America <span>All 50 States</span></div>
+  <nav class="header-nav">
+    <button class="nav-btn active" onclick="showView('states')">States</button>
+    <button class="nav-btn" onclick="showView('quiz')">Quiz Mode</button>
+    <button class="nav-btn" onclick="showView('worksheets')">Worksheets</button>
+    <button class="nav-btn" onclick="showView('progress')">My Progress</button>
+  </nav>
+</header>
+
+<!-- CONTROLS (States view) -->
+<div class="controls-bar" id="controlsBar">
+  <div class="search-wrap">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="searchInput" placeholder="Search states, topics, birds, parks…" oninput="filterStates()"/>
+  </div>
+  <div class="region-wrap">
+    <button class="rgn on" onclick="setRegion('All',this)">All</button>
+    <button class="rgn" onclick="setRegion('Northeast',this)">Northeast</button>
+    <button class="rgn" onclick="setRegion('South',this)">South</button>
+    <button class="rgn" onclick="setRegion('Midwest',this)">Midwest</button>
+    <button class="rgn" onclick="setRegion('West',this)">West</button>
+  </div>
+  <div class="progress-bar-wrap">
+    <label>Progress</label>
+    <div class="mini-progress"><div class="mini-fill" id="miniBar" style="width:0%"></div></div>
+    <span class="pct" id="miniPct">0/50</span>
+  </div>
+</div>
+
+<!-- STATES GRID -->
+<div id="viewStates">
+  <div class="grid-wrap">
+    <div class="result-count" id="resultCount"></div>
+    <div class="state-grid" id="stateGrid"></div>
+    <div class="no-results" id="noResults" style="display:none">No states match your search.</div>
+  </div>
+</div>
+
+<!-- QUIZ VIEW -->
+<div id="viewQuiz" style="display:none">
+  <div class="quiz-wrap" id="quizContainer"></div>
+</div>
+
+<!-- WORKSHEETS VIEW -->
+<div id="viewWorksheets" style="display:none">
+  <div class="ws-list">
+    <div style="font-family:Georgia,serif;font-size:1.2rem;margin-bottom:.25rem">📄 Printable Worksheets</div>
+    <div style="font-size:.82rem;color:var(--muted);margin-bottom:.5rem">Click Print to open a print-ready worksheet. Use your browser's Print (Ctrl+P / Cmd+P) to save as PDF.</div>
+    <div class="ws-card" onclick="printWorksheet('fill')">
+      <div class="ws-icon">✏️</div>
+      <div><div class="ws-title">Fill-in-the-Blank – State Facts</div><div class="ws-desc">Complete 20 sentences using state capitals, years, and nicknames.</div></div>
+      <button class="ws-btn">Print</button>
+    </div>
+    <div class="ws-card" onclick="printWorksheet('match')">
+      <div class="ws-icon">🔗</div>
+      <div><div class="ws-title">Match the State – Capitals & Birds</div><div class="ws-desc">Draw lines connecting 25 states to their capitals and state birds.</div></div>
+      <button class="ws-btn">Print</button>
+    </div>
+    <div class="ws-card" onclick="printWorksheet('map')">
+      <div class="ws-icon">🗺️</div>
+      <div><div class="ws-title">U.S. Map Activity – Label & Color</div><div class="ws-desc">Label 10 states and color by region. Practice map reading skills.</div></div>
+      <button class="ws-btn">Print</button>
+    </div>
+    <div class="ws-card" onclick="printWorksheet('research')">
+      <div class="ws-icon">🔍</div>
+      <div><div class="ws-title">State Research Report Template</div><div class="ws-desc">A structured one-page report template students fill in for any state.</div></div>
+      <button class="ws-btn">Print</button>
+    </div>
+    <div class="ws-card" onclick="printWorksheet('nature')">
+      <div class="ws-icon">🌿</div>
+      <div><div class="ws-title">State Symbols Matching – Birds, Flowers, Trees</div><div class="ws-desc">Match 20 states to their official bird, flower, and tree.</div></div>
+      <button class="ws-btn">Print</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROGRESS VIEW -->
+<div id="viewProgress" style="display:none;padding:1.5rem">
+  <div style="font-family:Georgia,serif;font-size:1.2rem;margin-bottom:.25rem">⭐ My Progress Tracker</div>
+  <div style="font-size:.82rem;color:var(--muted);margin-bottom:1rem">Check off each state as you finish the lesson!</div>
+  <div style="background:#fff;border-radius:var(--radius-lg);border:1px solid var(--border);padding:1rem 1.25rem;margin-bottom:1rem">
+    <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+      <div>
+        <div style="font-size:2rem;font-weight:700;color:var(--navy)" id="bigCount">0</div>
+        <div style="font-size:.78rem;color:var(--muted)">States completed</div>
+      </div>
+      <div style="flex:1;min-width:120px">
+        <div style="height:12px;background:var(--border);border-radius:6px;overflow:hidden">
+          <div id="bigBar" style="height:100%;background:var(--forest);border-radius:6px;transition:width .4s;width:0%"></div>
+        </div>
+        <div style="font-size:.75rem;color:var(--muted);margin-top:.3rem" id="bigPct">0% complete</div>
+      </div>
+      <button onclick="clearProgress()" style="padding:.4rem .9rem;border:1px solid var(--border);background:transparent;border-radius:16px;cursor:pointer;font-size:.78rem;color:var(--muted)">Reset All</button>
+    </div>
+  </div>
+  <div id="progressList" style="background:#fff;border-radius:var(--radius-lg);border:1px solid var(--border);padding:.5rem 1.25rem"></div>
+</div>
+
+<!-- DETAIL OVERLAY -->
+<div id="detailOverlay" class="overlay" style="display:none" onclick="if(event.target===this)closeDetail()">
+  <div class="detail" id="detailPanel"></div>
+</div>
+
+<!-- PRINT AREA -->
+<div class="print-area" id="printArea"></div>
+
+<script>
+// ─── STATE DATA ─────────────────────────────────────────────────────────────
+const STATES=[
+{id:"AL",name:"Alabama",nick:"Heart of Dixie",cap:"Montgomery",year:1819,region:"South",emoji:"🌲",
+bird:"Yellowhammer (Northern Flicker)",birdEmoji:"🦅",flower:"Camellia",flowerEmoji:"🌸",tree:"Longleaf Pine",treeEmoji:"🌲",
+history:"Alabama has deep roots in Native American culture, particularly the Creek and Cherokee peoples. It became the 22nd state in 1819 and later played a major role in the Civil War, serving as the first capital of the Confederacy. In the 20th century, Alabama was at the heart of the Civil Rights Movement — the famous March from Selma to Montgomery helped change America's laws forever. Rosa Parks, a Montgomery seamstress, sparked the famous Bus Boycott in 1955 that lasted 381 days.",
+funfact:"Rosa Parks refused to give up her bus seat in Montgomery, Alabama in 1955, sparking a boycott that lasted 381 days and changed American history!",
+parks:[{name:"Little River Canyon National Preserve",desc:"One of the deepest canyons east of the Mississippi River, carved by Little River over millions of years."},{name:"Talladega National Forest",desc:"Over 393,000 acres of beautiful forests and trails in central Alabama."}],
+landmarks:[{name:"USS Alabama Battleship Memorial Park",desc:"A real WWII battleship you can tour, docked in Mobile Bay."},{name:"Dexter Avenue King Memorial Baptist Church",desc:"Dr. Martin Luther King Jr. led the Montgomery Bus Boycott from this historic church."}],
+quiz:[{q:"What city is the capital of Alabama?",a:"Montgomery",opts:["Birmingham","Montgomery","Huntsville","Mobile"]},{q:"Alabama was the first capital of what?",a:"The Confederacy",opts:["The Union","The Confederacy","The Republic of Alabama","The United States"]}],
+links:[{label:"NPS Alabama",url:"https://www.nps.gov/state/al/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Alabama"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/alabama"}]},
+
+{id:"AK",name:"Alaska",nick:"The Last Frontier",cap:"Juneau",year:1959,region:"West",emoji:"🏔️",
+bird:"Willow Ptarmigan",birdEmoji:"🐦",flower:"Forget-Me-Not",flowerEmoji:"💙",tree:"Sitka Spruce",treeEmoji:"🌲",
+history:"Alaska was purchased from Russia in 1867 for $7.2 million — many people called it 'Seward's Folly' because they thought it was a waste of money! But it turned out to be a treasure chest of gold, oil, fish, and incredible wilderness. Indigenous peoples like the Inuit, Yupik, and Tlingit have lived there for thousands of years. Alaska became the 49th state in 1959. It is the largest state by area — bigger than Texas, California, and Montana combined!",
+funfact:"Alaska has more coastline than all other U.S. states combined — over 33,000 miles! That's longer than the Earth's circumference.",
+parks:[{name:"Denali National Park",desc:"Home to Denali, the tallest mountain in North America at 20,310 feet — sometimes called 'The Great One.'"},{name:"Glacier Bay National Park",desc:"A stunning landscape of tidewater glaciers, fjords, and wildlife including humpback whales."}],
+landmarks:[{name:"Mendenhall Glacier",desc:"A massive glacier near Juneau that you can walk up to and explore in its ice caves."},{name:"Northern Lights (Aurora Borealis)",desc:"Alaska is one of the best places on Earth to see the magical dancing green and purple lights in the night sky."}],
+quiz:[{q:"Alaska was purchased from which country?",a:"Russia",opts:["Canada","Russia","France","Spain"]},{q:"What is the tallest mountain in North America?",a:"Denali",opts:["Mount McKinley","Denali","Mount Rainier","Mount Elbert"]}],
+links:[{label:"NPS Alaska",url:"https://www.nps.gov/state/ak/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Alaska"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/alaska"}]},
+
+{id:"AZ",name:"Arizona",nick:"The Grand Canyon State",cap:"Phoenix",year:1912,region:"West",emoji:"🏜️",
+bird:"Cactus Wren",birdEmoji:"🐦",flower:"Saguaro Cactus Blossom",flowerEmoji:"🌸",tree:"Palo Verde",treeEmoji:"🌿",
+history:"Long before Europeans arrived, the Ancestral Puebloans built incredible cliff dwellings in Arizona over 1,000 years ago. Spanish explorers arrived in the 1500s searching for gold. Arizona was part of Mexico until 1848 and became the 48th U.S. state in 1912 — the last of the lower 48. The Navajo Nation, the largest Native American nation in the U.S., is headquartered in Arizona. The state is famous for its stunning deserts and the world-famous Grand Canyon.",
+funfact:"The Grand Canyon is 277 miles long, up to 18 miles wide, and over a mile deep! It would take about three hours to drive from one end to the other.",
+parks:[{name:"Grand Canyon National Park",desc:"One of the world's greatest natural wonders, carved by the Colorado River over 5 to 6 million years."},{name:"Saguaro National Park",desc:"Protects the iconic saguaro cactus — the tallest in the U.S., which can live 200 years and weigh 6 tons!"}],
+landmarks:[{name:"Monument Valley",desc:"Tall red sandstone buttes rising from the desert floor that appear in countless movies and photos."},{name:"Petrified Forest",desc:"A 225-million-year-old forest that turned to colorful stone, now scattered across the desert."}],
+quiz:[{q:"What huge natural wonder is Arizona most famous for?",a:"The Grand Canyon",opts:["Niagara Falls","The Grand Canyon","Monument Valley","Crater Lake"]},{q:"Arizona became a state in what year?",a:"1912",opts:["1850","1889","1912","1920"]}],
+links:[{label:"NPS Arizona",url:"https://www.nps.gov/state/az/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Arizona"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/arizona"}]},
+
+{id:"AR",name:"Arkansas",nick:"The Natural State",cap:"Little Rock",year:1836,region:"South",emoji:"💎",
+bird:"Mockingbird",birdEmoji:"🐦",flower:"Apple Blossom",flowerEmoji:"🌸",tree:"Loblolly Pine",treeEmoji:"🌲",
+history:"Arkansas sits in the Ozark and Ouachita mountains and has been home to the Osage and Quapaw peoples for centuries. It became the 25th state in 1836. During the Civil War it was a Confederate state. In 1957, nine brave Black students — the 'Little Rock Nine' — integrated Central High School despite enormous opposition, changing American education history. Former President Bill Clinton was born and grew up in Arkansas.",
+funfact:"Arkansas is the only state where you can dig for real diamonds and keep what you find — at Crater of Diamonds State Park in Murfreesboro!",
+parks:[{name:"Buffalo National River",desc:"America's first national river — a beautiful free-flowing river great for canoeing, hiking, and exploring caves."},{name:"Ozark National Forest",desc:"Beautiful mountain forests with waterfalls, trails, and stunning scenic overlooks."}],
+landmarks:[{name:"Crater of Diamonds State Park",desc:"The only public diamond mine in the world — over 35,000 diamonds have been found here by visitors!"},{name:"Little Rock Central High School",desc:"A National Historic Site where nine courageous students helped integrate American schools in 1957."}],
+quiz:[{q:"What precious gem can visitors find at Arkansas's Crater of Diamonds State Park?",a:"Diamonds",opts:["Rubies","Diamonds","Emeralds","Gold"]},{q:"What is the capital of Arkansas?",a:"Little Rock",opts:["Fayetteville","Little Rock","Fort Smith","Jonesboro"]}],
+links:[{label:"NPS Arkansas",url:"https://www.nps.gov/state/ar/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Arkansas"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/arkansas"}]},
+
+{id:"CA",name:"California",nick:"The Golden State",cap:"Sacramento",year:1850,region:"West",emoji:"🌉",
+bird:"California Quail",birdEmoji:"🐦",flower:"California Poppy",flowerEmoji:"🌼",tree:"Coast Redwood & Giant Sequoia",treeEmoji:"🌲",
+history:"California's history includes amazing Native American cultures, Spanish missions, Mexican rule, and the famous Gold Rush of 1848 that brought hundreds of thousands of people west in search of riches. California became the 31st state in 1850. Today it's the most populated state, home to Hollywood, Silicon Valley, the entertainment industry, and the world's largest trees. California alone would be the 5th largest economy in the world!",
+funfact:"California's giant sequoia trees are the largest living things on Earth by volume. The biggest one, General Sherman, weighs over 2.7 million pounds — heavier than 15 blue whales!",
+parks:[{name:"Yosemite National Park",desc:"Breathtaking valley with some of the world's tallest waterfalls, giant sequoias, and El Capitan's sheer granite walls."},{name:"Redwood National and State Parks",desc:"Home to the world's tallest trees — coastal redwoods that grow taller than the Statue of Liberty."}],
+landmarks:[{name:"Golden Gate Bridge",desc:"The iconic orange-red suspension bridge spanning San Francisco Bay, completed in 1937."},{name:"Disneyland",desc:"The original Disney theme park, opened on July 17, 1955 by Walt Disney himself in Anaheim."}],
+quiz:[{q:"What huge event in 1848 brought thousands of people to California?",a:"The Gold Rush",opts:["The Silver Rush","The Gold Rush","The Oregon Trail","The Industrial Revolution"]},{q:"What are the world's largest living things by volume?",a:"Giant Sequoia trees",opts:["Blue whales","Giant Sequoia trees","African elephants","Coastal Redwoods"]}],
+links:[{label:"NPS California",url:"https://www.nps.gov/state/ca/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=California"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/california"}]},
+
+{id:"CO",name:"Colorado",nick:"The Centennial State",cap:"Denver",year:1876,region:"West",emoji:"⛷️",
+bird:"Lark Bunting",birdEmoji:"🐦",flower:"Rocky Mountain Columbine",flowerEmoji:"💜",tree:"Colorado Blue Spruce",treeEmoji:"🌲",
+history:"Colorado became the 38th state exactly 100 years after the Declaration of Independence was signed in 1876 — that's why it's called the Centennial State! The Ute people were the original inhabitants. Colorado's Rocky Mountains run through the middle of the state, with 58 peaks over 14,000 feet tall — called 'fourteeners.' Mesa Verde's ancient cliff dwellings show that people have called this dramatic landscape home for centuries.",
+funfact:"Colorado has more mountains over 14,000 feet high than any other state — 58 of them! Hikers who summit all 58 are called 'fourteener finishers.'",
+parks:[{name:"Rocky Mountain National Park",desc:"Dramatic alpine scenery with elk, mountain goats, and over 300 miles of hiking trails above the clouds."},{name:"Mesa Verde National Park",desc:"Remarkable cliff dwellings built by the Ancestral Puebloans about 700 years ago, some with 150 rooms."}],
+landmarks:[{name:"Pikes Peak",desc:"A famous 14,115-foot mountain that inspired the song 'America the Beautiful,' written after a visit."},{name:"Red Rocks Amphitheatre",desc:"A natural outdoor concert venue formed by giant 300-foot red sandstone rocks near Denver."}],
+quiz:[{q:"Why is Colorado called 'The Centennial State'?",a:"It became a state 100 years after independence",opts:["It has 100 counties","It became a state 100 years after independence","It has 100 mountains","It was the 100th state"]},{q:"What is a 'fourteener'?",a:"A mountain over 14,000 feet tall",opts:["A mountain over 14,000 feet tall","A type of ski slope","A Colorado road","A Native American chief"]}],
+links:[{label:"NPS Colorado",url:"https://www.nps.gov/state/co/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Colorado"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/colorado"}]},
+
+{id:"CT",name:"Connecticut",nick:"The Constitution State",cap:"Hartford",year:1788,region:"Northeast",emoji:"⚓",
+bird:"American Robin",birdEmoji:"🐦",flower:"Mountain Laurel",flowerEmoji:"🌸",tree:"White Oak",treeEmoji:"🌳",
+history:"Connecticut is one of the original 13 colonies and the 5th state to join the Union. The Fundamental Orders of Connecticut, written in 1639, is considered the first written constitution in America — that's why it's called the Constitution State! Yale University, one of the world's most prestigious universities, was founded here in 1701. Connecticut was an important manufacturing hub during the Industrial Revolution.",
+funfact:"The first telephone book ever published was in New Haven, Connecticut in 1878 — it had just 50 names and no phone numbers, only addresses!",
+parks:[{name:"Connecticut's Long Island Sound Shore",desc:"Beautiful beaches and salt marshes along the Connecticut coastline perfect for exploring wildlife."},{name:"Sleeping Giant State Park",desc:"A mountain ridge that looks like a sleeping giant when viewed from a distance — great hiking trails."}],
+landmarks:[{name:"Mystic Seaport Museum",desc:"The nation's largest maritime museum with historic ships and a recreated 19th-century seafaring village."},{name:"Mark Twain House",desc:"The Hartford home of the author of Tom Sawyer and Huckleberry Finn — full of fascinating inventions."}],
+quiz:[{q:"What important document gives Connecticut its nickname?",a:"The Fundamental Orders",opts:["The Declaration of Independence","The Fundamental Orders","The Bill of Rights","The Mayflower Compact"]},{q:"Which famous university is in Connecticut?",a:"Yale University",opts:["Harvard","Yale University","Princeton","MIT"]}],
+links:[{label:"NPS Connecticut",url:"https://www.nps.gov/state/ct/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Connecticut"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/connecticut"}]},
+
+{id:"DE",name:"Delaware",nick:"The First State",cap:"Dover",year:1787,region:"Northeast",emoji:"🏛️",
+bird:"Blue Hen Chicken",birdEmoji:"🐔",flower:"Peach Blossom",flowerEmoji:"🍑",tree:"American Holly",treeEmoji:"🌿",
+history:"Delaware was the very first state to ratify the U.S. Constitution, on December 7, 1787 — that's why it's called 'The First State.' Though it's the second smallest state in the nation, it has a big history! The Lenape people lived here first, then Dutch and Swedish settlers arrived. Delaware was a border state during the Civil War. Today it's a major business hub — over half of all U.S. publicly traded companies are legally incorporated here.",
+funfact:"More corporations are legally based in Delaware than people live there — over 1 million businesses are registered, compared to under a million residents!",
+parks:[{name:"Cape Henlopen State Park",desc:"Beautiful beaches at the mouth of Delaware Bay where ocean meets bay, with excellent birdwatching."},{name:"First State National Historical Park",desc:"Preserves sites important to Delaware's early colonial and revolutionary war history."}],
+landmarks:[{name:"Rehoboth Beach",desc:"A popular beach boardwalk town known as the 'Nation's Summer Capital' just two hours from Washington D.C."},{name:"Dover Green Historic District",desc:"Historic town square where Delaware's reading of the Declaration of Independence took place."}],
+quiz:[{q:"Why is Delaware called 'The First State'?",a:"It was the first to ratify the Constitution",opts:["It was the first colony founded","It was the first to ratify the Constitution","It was the first state alphabetically","It had the first city"]}],
+links:[{label:"NPS Delaware",url:"https://www.nps.gov/state/de/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Delaware"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/delaware"}]},
+
+{id:"FL",name:"Florida",nick:"The Sunshine State",cap:"Tallahassee",year:1845,region:"South",emoji:"🐊",
+bird:"Northern Mockingbird",birdEmoji:"🐦",flower:"Orange Blossom",flowerEmoji:"🌸",tree:"Sabal Palm",treeEmoji:"🌴",
+history:"Florida has the longest recorded European history of any U.S. state — Spanish explorer Juan Ponce de León arrived in 1513 searching for the legendary 'Fountain of Youth.' Native peoples like the Seminole and Calusa lived there long before Europeans arrived. Florida became the 27th state in 1845. Today it's the third most populated state, famous for orange groves, theme parks, beaches, and the NASA Kennedy Space Center from which humans launched to the Moon.",
+funfact:"Florida has more lightning strikes per year than any other U.S. state — it's nicknamed the 'Lightning Capital of North America' with about 1.4 million strikes per year!",
+parks:[{name:"Everglades National Park",desc:"The largest subtropical wilderness in the U.S., home to alligators, manatees, Florida panthers, and rare birds."},{name:"Biscayne National Park",desc:"Mostly underwater! Stunning coral reefs, tropical fish, and mangrove forests near Miami."}],
+landmarks:[{name:"Kennedy Space Center",desc:"Where NASA launches rockets to space — you can see real space shuttles and meet astronauts!"},{name:"Castillo de San Marcos",desc:"The oldest masonry fort in the U.S., built by the Spanish in the 1690s in St. Augustine."}],
+quiz:[{q:"Which Spanish explorer came to Florida searching for the Fountain of Youth?",a:"Juan Ponce de León",opts:["Christopher Columbus","Juan Ponce de León","Hernando de Soto","Francisco Coronado"]},{q:"What famous space agency launches from Florida?",a:"NASA",opts:["NASA","SpaceX only","ESA","NOAA"]}],
+links:[{label:"NPS Florida",url:"https://www.nps.gov/state/fl/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Florida"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/florida"}]},
+
+{id:"GA",name:"Georgia",nick:"The Peach State",cap:"Atlanta",year:1788,region:"South",emoji:"🍑",
+bird:"Brown Thrasher",birdEmoji:"🐦",flower:"Cherokee Rose",flowerEmoji:"🌹",tree:"Southern Live Oak",treeEmoji:"🌳",
+history:"Georgia was the last of the original 13 colonies, founded in 1733 by James Oglethorpe as a haven for the poor from England. It became the 4th state in 1788. Georgia is the birthplace of Dr. Martin Luther King Jr., one of the greatest leaders of the American Civil Rights Movement. Atlanta was nearly destroyed during Sherman's March to the Sea in the Civil War but rebuilt into a major modern city. Georgia leads the nation in peanut and peach production.",
+funfact:"Georgia grows more peanuts than peaches — even though it's nicknamed 'The Peach State'! Georgia actually ranks third in peach production, behind California and South Carolina.",
+parks:[{name:"Cumberland Island National Seashore",desc:"A wild barrier island where free-roaming wild horses live among ancient ruins and pristine beaches."},{name:"Okefenokee National Wildlife Refuge",desc:"One of the largest blackwater swamps in North America — home to over 10,000 alligators!"}],
+landmarks:[{name:"Martin Luther King Jr. National Historical Park",desc:"Dr. King's birthplace, church, and tomb in Atlanta's Sweet Auburn neighborhood."},{name:"Stone Mountain",desc:"A giant granite dome with the world's largest bas-relief sculpture carved into its face."}],
+quiz:[{q:"Who was born in Georgia and became a famous Civil Rights leader?",a:"Dr. Martin Luther King Jr.",opts:["Frederick Douglass","Dr. Martin Luther King Jr.","Rosa Parks","Harriet Tubman"]},{q:"What is Georgia's state nickname?",a:"The Peach State",opts:["The Empire State","The Peach State","The Palmetto State","The Magnolia State"]}],
+links:[{label:"NPS Georgia",url:"https://www.nps.gov/state/ga/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Georgia"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/georgia"}]},
+
+{id:"HI",name:"Hawaii",nick:"The Aloha State",cap:"Honolulu",year:1959,region:"West",emoji:"🌺",
+bird:"Nene (Hawaiian Goose)",birdEmoji:"🦢",flower:"Pua Aloalo (Yellow Hibiscus)",flowerEmoji:"🌺",tree:"Kukui (Candlenut)",treeEmoji:"🌿",
+history:"Hawaii is the only U.S. state made entirely of islands — formed by volcanoes rising from the Pacific Ocean floor! Polynesian people sailed thousands of miles across the Pacific to settle Hawaii about 1,500 years ago. The Kingdom of Hawaii existed until 1893, when American business interests overthrew Queen Liliuokalani. Hawaii became the 50th and final state in 1959. The surprise Japanese attack on Pearl Harbor on December 7, 1941 brought the United States into World War II.",
+funfact:"Hawaii is moving toward Japan at about 3 inches per year because of plate tectonics — and the Big Island is still growing as its volcanoes add new land to the ocean!",
+parks:[{name:"Hawaii Volcanoes National Park",desc:"See active lava flows, massive calderas, and rare Hawaiian wildlife found nowhere else on Earth."},{name:"Haleakala National Park",desc:"A massive dormant volcano on Maui — watch the sunrise above the clouds from 10,000 feet up!"}],
+landmarks:[{name:"Pearl Harbor National Memorial",desc:"The memorial honoring the 2,403 Americans killed in the December 7, 1941 attack that started WWII for the U.S."},{name:"Diamond Head",desc:"An iconic volcanic crater overlooking Waikiki Beach in Honolulu — hiked by thousands every week."}],
+quiz:[{q:"Hawaii is the only state made entirely of what?",a:"Islands",opts:["Islands","Volcanoes","Peninsulas","Mountains"]},{q:"The attack on Pearl Harbor brought the U.S. into which war?",a:"World War II",opts:["World War I","World War II","The Korean War","The Vietnam War"]}],
+links:[{label:"NPS Hawaii",url:"https://www.nps.gov/state/hi/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Hawaii"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/hawaii"}]},
+
+{id:"ID",name:"Idaho",nick:"The Gem State",cap:"Boise",year:1890,region:"West",emoji:"🥔",
+bird:"Mountain Bluebird",birdEmoji:"🐦",flower:"Syringa (Mock Orange)",flowerEmoji:"🌸",tree:"Western White Pine",treeEmoji:"🌲",
+history:"Idaho's name may come from a Shoshone phrase meaning 'the sun comes from the mountains.' The Nez Perce, Shoshone, and Bannock peoples lived here long before Lewis and Clark explored the region in 1805-06. The Oregon Trail passed through Idaho, and Sacagawea — the Shoshone woman who helped guide Lewis and Clark — was from the Idaho region. Idaho became the 43rd state in 1890 and is famous for growing potatoes — about one-third of all U.S. potatoes!",
+funfact:"Idaho grows about 13 billion pounds of potatoes per year. That's enough potatoes to give every person on Earth about 1.7 pounds of Idaho spuds!",
+parks:[{name:"Craters of the Moon National Monument",desc:"A vast lava field that looks like the Moon's surface — astronauts actually trained here for the Apollo missions!"},{name:"Sawtooth National Recreation Area",desc:"Rugged jagged peaks, over 300 alpine lakes, and some of the best wilderness in the West."}],
+landmarks:[{name:"Shoshone Falls",desc:"The 'Niagara of the West' on the Snake River — actually 212 feet tall, taller than Niagara Falls!"},{name:"Craters of the Moon Lava Tubes",desc:"Caves formed by flowing lava you can explore just off the main highway."}],
+quiz:[{q:"Idaho is most famous for producing which vegetable?",a:"Potatoes",opts:["Corn","Potatoes","Wheat","Soybeans"]},{q:"Which famous expedition passed through Idaho in 1805?",a:"Lewis and Clark",opts:["Lewis and Clark","The Donner Party","The Pony Express","The Oregon Trail wagon trains"]}],
+links:[{label:"NPS Idaho",url:"https://www.nps.gov/state/id/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Idaho"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/idaho"}]},
+
+{id:"IL",name:"Illinois",nick:"The Prairie State",cap:"Springfield",year:1818,region:"Midwest",emoji:"🌆",
+bird:"Northern Cardinal",birdEmoji:"🐦",flower:"Violet",flowerEmoji:"💜",tree:"White Oak",treeEmoji:"🌳",
+history:"Illinois became the 21st state in 1818 and sits in the heart of America. Springfield is especially important — it's where Abraham Lincoln lived, practiced law, and launched his political career before becoming the 16th President. Chicago, Illinois's largest city, was nearly destroyed in the Great Chicago Fire of 1871 but rebuilt into a remarkable modern city. Chicago is also known for inventing the skyscraper — the first one in the world was built there in 1885.",
+funfact:"The first skyscraper in the world was built in Chicago in 1885 — the Home Insurance Building was 10 stories tall and revolutionary! Today Chicago has dozens of skyscrapers.",
+parks:[{name:"Shawnee National Forest",desc:"Dramatic rock formations called 'The Garden of the Gods' and 'Giant City' in southern Illinois."},{name:"Cahokia Mounds State Historic Site",desc:"Ancient Native American city that was once larger than medieval London, England — built around 900 AD!"}],
+landmarks:[{name:"Abraham Lincoln Presidential Library and Museum",desc:"An incredible museum in Springfield dedicated to America's 16th and most beloved president."},{name:"Willis Tower Skydeck",desc:"One of the tallest buildings in the Western Hemisphere with a terrifying glass-floor observation deck!"}],
+quiz:[{q:"Which U.S. president is most associated with Springfield, Illinois?",a:"Abraham Lincoln",opts:["Ulysses Grant","Abraham Lincoln","Barack Obama","Ronald Reagan"]},{q:"What major disaster struck Chicago in 1871?",a:"The Great Chicago Fire",opts:["A flood","The Great Chicago Fire","An earthquake","A tornado"]}],
+links:[{label:"NPS Illinois",url:"https://www.nps.gov/state/il/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Illinois"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/illinois"}]},
+
+{id:"IN",name:"Indiana",nick:"The Hoosier State",cap:"Indianapolis",year:1816,region:"Midwest",emoji:"🏎️",
+bird:"Northern Cardinal",birdEmoji:"🐦",flower:"Peony",flowerEmoji:"🌸",tree:"Tulip Tree",treeEmoji:"🌳",
+history:"Indiana became the 19th state in 1816. 'Hoosier' is Indiana's beloved nickname for its people, though no one is certain where the word came from! The Miami and Potawatomi peoples were here first. Indiana was an important stop on the Underground Railroad, helping enslaved people escape to freedom in the North. The famous Indianapolis 500 car race has been held since 1911, drawing over 300,000 fans to watch 33 cars race 200 laps.",
+funfact:"The Indianapolis 500 is the world's largest single-day sporting event — over 300,000 fans crowd the track each Memorial Day weekend to watch cars reach 240 mph!",
+parks:[{name:"Indiana Dunes National Park",desc:"Dramatic sand dunes along Lake Michigan's shore — one of the most biologically diverse parks in the system."},{name:"Hoosier National Forest",desc:"Rolling hills, rugged terrain, caves, and beautiful lakes in southern Indiana."}],
+landmarks:[{name:"Indianapolis Motor Speedway",desc:"The 'Greatest Spectacle in Racing' — a 2.5-mile oval track that hosts the legendary Indy 500 each May."},{name:"Children's Museum of Indianapolis",desc:"The world's largest children's museum — with a real dinosaur skeleton bursting through the roof!"}],
+quiz:[{q:"The Indianapolis 500 is what type of sporting event?",a:"Car racing",opts:["Horse racing","Car racing","Bicycle racing","Motorcycle racing"]},{q:"Indiana is nicknamed 'The _____ State'?",a:"Hoosier",opts:["Buckeye","Hoosier","Badger","Hawkeye"]}],
+links:[{label:"NPS Indiana",url:"https://www.nps.gov/state/in/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Indiana"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/indiana"}]},
+
+{id:"IA",name:"Iowa",nick:"The Hawkeye State",cap:"Des Moines",year:1846,region:"Midwest",emoji:"🌽",
+bird:"Eastern Goldfinch",birdEmoji:"🐦",flower:"Wild Prairie Rose",flowerEmoji:"🌹",tree:"Bur Oak",treeEmoji:"🌳",
+history:"Iowa became the 29th state in 1846. The name Iowa comes from the Ioway people who lived there. Iowa's rich dark soil made it one of America's greatest farming states — it grows more corn than almost anywhere else on Earth. Iowa was progressive in education — the first state to allow women to practice law (1869) and the first to open a state university to both men and women. Iowa always holds the nation's first presidential caucuses, giving it enormous political importance.",
+funfact:"Iowa grows about 15% of the entire world's corn supply every year — making it truly the corn capital of the planet. That's a lot of popcorn!",
+parks:[{name:"Effigy Mounds National Monument",desc:"Ancient Native American burial mounds shaped like animals — bears, birds, and even a 137-foot-long bear mound!"},{name:"Loess Hills Scenic Byway",desc:"Unique wind-deposited soil formations found in only two places in the world — Iowa and China!"}],
+landmarks:[{name:"Field of Dreams Movie Site",desc:"The real Dyersville, Iowa farm from the beloved 1989 baseball film — still visited by thousands each year."},{name:"Iowa State Capitol",desc:"A stunning building with a gold-covered dome visible from miles away — one of America's most beautiful capitols."}],
+quiz:[{q:"Iowa is famous for growing vast amounts of which crop?",a:"Corn",opts:["Corn","Wheat","Cotton","Rice"]},{q:"Iowa holds the nation's first what every four years?",a:"Presidential caucuses",opts:["Presidential caucuses","State fair","Olympic trials","Space launch"]}],
+links:[{label:"NPS Iowa",url:"https://www.nps.gov/state/ia/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Iowa"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/iowa"}]},
+
+{id:"KS",name:"Kansas",nick:"The Sunflower State",cap:"Topeka",year:1861,region:"Midwest",emoji:"🌻",
+bird:"Western Meadowlark",birdEmoji:"🐦",flower:"Sunflower",flowerEmoji:"🌻",tree:"Cottonwood",treeEmoji:"🌳",
+history:"Kansas became the 34th state in 1861, right before the Civil War. It was nicknamed 'Bleeding Kansas' because it was the center of violent conflicts over whether it would be a free or slave state. The Wichita, Pawnee, and Kaw peoples lived here first. The famous Chisholm Trail ran through Kansas, where cowboys drove millions of cattle northward to the railhead towns. Kansas is also the geographic center of all 48 lower U.S. states!",
+funfact:"The geographic center of the 48 contiguous United States is in Lebanon, Kansas! You can stand on the exact center of the country and look in every direction.",
+parks:[{name:"Tallgrass Prairie National Preserve",desc:"One of the last remaining areas of tallgrass prairie — the grass can grow 8 feet tall, taller than most adults!"},{name:"Cimarron National Grassland",desc:"Preserves part of the historic Santa Fe Trail and showcases the vast Great Plains landscape."}],
+landmarks:[{name:"Boot Hill Museum",desc:"A fun recreated 1870s Wild West town in Dodge City, the famous end of the Chisholm cattle trail."},{name:"Dwight D. Eisenhower Presidential Library",desc:"Honoring Kansas's most famous son — the 34th President and Supreme Allied Commander of WWII."}],
+quiz:[{q:"Why was Kansas called 'Bleeding Kansas' before the Civil War?",a:"Violent conflicts over slavery",opts:["Violent conflicts over slavery","Many battles with Native Americans","A terrible tornado","A grasshopper plague"]},{q:"What famous cattle route ran through Kansas?",a:"The Chisholm Trail",opts:["The Oregon Trail","The Chisholm Trail","The Santa Fe Trail","The Pony Express"]}],
+links:[{label:"NPS Kansas",url:"https://www.nps.gov/state/ks/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Kansas"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/kansas"}]},
+
+{id:"KY",name:"Kentucky",nick:"The Bluegrass State",cap:"Frankfort",year:1792,region:"South",emoji:"🐴",
+bird:"Kentucky Cardinal",birdEmoji:"🐦",flower:"Goldenrod",flowerEmoji:"🌼",tree:"Tulip Poplar",treeEmoji:"🌳",
+history:"Kentucky was the first state west of the Appalachian Mountains, becoming the 15th state in 1792. Famous frontiersman Daniel Boone blazed the Wilderness Road through the Cumberland Gap, opening the West for settlement. Remarkably, Kentucky is the birthplace of both Abraham Lincoln and Jefferson Davis — leaders of opposite sides in the Civil War! Kentucky is world-famous for horse racing, bourbon whiskey, and the rich sound of bluegrass music.",
+funfact:"Mammoth Cave in Kentucky is the world's longest known cave system, with over 400 miles of explored passages! Scientists believe there are hundreds more miles yet to be discovered.",
+parks:[{name:"Mammoth Cave National Park",desc:"The world's longest known cave system, with dramatic formations, underground rivers, and ancient history."},{name:"Red River Gorge Geological Area",desc:"Stunning natural arches, rock shelters, and cliffs in Daniel Boone National Forest."}],
+landmarks:[{name:"Churchill Downs",desc:"The legendary horse racing track where the Kentucky Derby — 'The Most Exciting Two Minutes in Sports' — has been run since 1875."},{name:"Abraham Lincoln Birthplace",desc:"The log cabin birthplace of the 16th President in Hodgenville, Kentucky."}],
+quiz:[{q:"Which famous frontiersman blazed a trail through Kentucky's Cumberland Gap?",a:"Daniel Boone",opts:["Daniel Boone","Davy Crockett","Kit Carson","Jim Bridger"]},{q:"Mammoth Cave is the world's longest known what?",a:"Cave system",opts:["Cave system","River","Canyon","Underground lake"]}],
+links:[{label:"NPS Kentucky",url:"https://www.nps.gov/state/ky/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Kentucky"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/kentucky"}]},
+
+{id:"LA",name:"Louisiana",nick:"The Pelican State",cap:"Baton Rouge",year:1812,region:"South",emoji:"🎷",
+bird:"Brown Pelican",birdEmoji:"🐦",flower:"Magnolia",flowerEmoji:"🌸",tree:"Bald Cypress",treeEmoji:"🌲",
+history:"Louisiana has a uniquely rich culture blending French, Spanish, African, and Native American influences. The French founded New Orleans in 1718. The Louisiana Purchase in 1803 was one of history's greatest real estate deals — President Jefferson bought it from France for about 3 cents per acre, nearly doubling the size of the United States! Louisiana became the 18th state in 1812. It's the birthplace of jazz music and famous for Mardi Gras and incredible Creole and Cajun cuisine.",
+funfact:"Louisiana is the only state that divides its counties into 'parishes' instead — a tradition from its French and Spanish Catholic heritage going back over 300 years!",
+parks:[{name:"Jean Lafitte National Historical Park",desc:"Preserves the diverse cultural heritage and natural beauty of the Mississippi River Delta region."},{name:"Atchafalaya National Heritage Area",desc:"America's largest river swamp, home to alligators, crawfish, herons, and unique Cajun culture."}],
+landmarks:[{name:"French Quarter, New Orleans",desc:"The oldest neighborhood in New Orleans, famous for jazz music, Creole cuisine, and colorful balconies."},{name:"Avery Island Tabasco Factory",desc:"Where the world-famous hot sauce has been made since 1868 — you can tour the whole operation!"}],
+quiz:[{q:"What music form was born in Louisiana?",a:"Jazz",opts:["Jazz","Rock and Roll","Country","Classical"]},{q:"The Louisiana Purchase nearly doubled the U.S. — from which country was it purchased?",a:"France",opts:["France","Spain","England","Mexico"]}],
+links:[{label:"NPS Louisiana",url:"https://www.nps.gov/state/la/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Louisiana"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/louisiana"}]},
+
+{id:"ME",name:"Maine",nick:"The Pine Tree State",cap:"Augusta",year:1820,region:"Northeast",emoji:"🦞",
+bird:"Black-capped Chickadee",birdEmoji:"🐦",flower:"White Pine Cone and Tassel",flowerEmoji:"🌿",tree:"Eastern White Pine",treeEmoji:"🌲",
+history:"Maine is the northeasternmost state in the U.S. — the first place in America to see the sun rise each morning! Native Wabanaki peoples have lived here for thousands of years. Maine was part of Massachusetts until 1820, when it became the 23rd state as part of the Missouri Compromise. Maine is famous for its rocky coastline, picturesque lighthouses, lobster fishing villages, and vast pine forests. It produces more lobster than any other state — about 90% of U.S. lobster!",
+funfact:"Maine is the only U.S. state that shares a border with just one other state — New Hampshire. All other borders are Canada and the Atlantic Ocean!",
+parks:[{name:"Acadia National Park",desc:"The only national park in New England, with stunning ocean views, rocky shores, and Cadillac Mountain — first to see sunrise in the U.S.!"},{name:"Baxter State Park",desc:"Home to Mount Katahdin, the northern endpoint of the 2,200-mile Appalachian Trail."}],
+landmarks:[{name:"Portland Head Light",desc:"Maine's oldest lighthouse, built in 1791 on orders from President George Washington, still working today."},{name:"Bar Harbor",desc:"A charming coastal town on Mount Desert Island, gateway to Acadia National Park."}],
+quiz:[{q:"Maine produces more of which seafood than any other state?",a:"Lobster",opts:["Lobster","Crab","Shrimp","Oysters"]},{q:"What is the endpoint of the Appalachian Trail in Maine?",a:"Mount Katahdin",opts:["Mount Katahdin","Cadillac Mountain","Sugarloaf Mountain","Mount Washington"]}],
+links:[{label:"NPS Maine",url:"https://www.nps.gov/state/me/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Maine"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/maine"}]},
+
+{id:"MD",name:"Maryland",nick:"The Old Line State",cap:"Annapolis",year:1788,region:"Northeast",emoji:"🦀",
+bird:"Baltimore Oriole",birdEmoji:"🐦",flower:"Black-eyed Susan",flowerEmoji:"🌼",tree:"White Oak",treeEmoji:"🌳",
+history:"Maryland was one of the original 13 colonies, founded in 1632 as a haven for Catholic settlers. It became the 7th state in 1788. Maryland donated land for Washington D.C., making it essential to American history. During the War of 1812, British forces bombarded Fort McHenry in Baltimore Harbor. Watching from a ship, lawyer Francis Scott Key was so moved that the flag still flew that he wrote 'The Star-Spangled Banner' — which became America's national anthem!",
+funfact:"Maryland donated land to create Washington D.C. — but later took most of it back! Virginia reclaimed its portion in 1846, which is why D.C. is not a perfect square today.",
+parks:[{name:"Assateague Island National Seashore",desc:"Wild ponies roam freely on this barrier island — legend says they arrived from shipwrecked Spanish galleons centuries ago!"},{name:"Chesapeake and Ohio Canal National Historical Park",desc:"A 184-mile historic canal that once carried coal and goods from the Appalachian Mountains to tidewater."}],
+landmarks:[{name:"Fort McHenry",desc:"The fort where the flag that inspired 'The Star-Spangled Banner' flew during the 1814 British attack."},{name:"United States Naval Academy",desc:"Founded in 1845 in Annapolis, this historic college trains officers for the U.S. Navy and Marine Corps."}],
+quiz:[{q:"What song was inspired by the Battle of Fort McHenry in Maryland?",a:"The Star-Spangled Banner",opts:["America the Beautiful","The Star-Spangled Banner","My Country 'Tis of Thee","Yankee Doodle"]},{q:"What large bay dominates Maryland's geography?",a:"Chesapeake Bay",opts:["Chesapeake Bay","Delaware Bay","Maryland Bay","Atlantic Bay"]}],
+links:[{label:"NPS Maryland",url:"https://www.nps.gov/state/md/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Maryland"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/maryland"}]},
+
+{id:"MA",name:"Massachusetts",nick:"The Bay State",cap:"Boston",year:1788,region:"Northeast",emoji:"🎓",
+bird:"Black-capped Chickadee",birdEmoji:"🐦",flower:"Mayflower",flowerEmoji:"🌸",tree:"American Elm",treeEmoji:"🌳",
+history:"Massachusetts is one of the most historically important states in America. The Pilgrims landed at Plymouth Rock in 1620. Boston was the site of the Boston Tea Party (1773) and the Boston Massacre (1770), which sparked the American Revolution. Paul Revere made his famous midnight ride through Massachusetts. Harvard University, founded in 1636, is the oldest university in America. The state was also home to transcendentalist writers like Ralph Waldo Emerson and Henry David Thoreau.",
+funfact:"Basketball was invented in Massachusetts! Dr. James Naismith created the game in Springfield in 1891, using two peach baskets nailed to a gymnasium balcony as the first hoops!",
+parks:[{name:"Cape Cod National Seashore",desc:"Beautiful beaches, dramatic sand dunes, and historic lighthouses along Cape Cod's outer Atlantic shore."},{name:"Minute Man National Historical Park",desc:"Where the first shots of the American Revolution were fired at Lexington and Concord in April 1775."}],
+landmarks:[{name:"Freedom Trail",desc:"A famous 2.5-mile walking trail through Boston connecting 16 historic sites from the American Revolution."},{name:"Plymouth Rock",desc:"The traditional landing site of the 102 Mayflower Pilgrims in 1620 — though the rock is smaller than most expect!"}],
+quiz:[{q:"Which sport was invented in Springfield, Massachusetts?",a:"Basketball",opts:["Basketball","Baseball","Football","Volleyball"]},{q:"The Pilgrims landed in Massachusetts in what year?",a:"1620",opts:["1607","1620","1636","1776"]}],
+links:[{label:"NPS Massachusetts",url:"https://www.nps.gov/state/ma/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Massachusetts"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/massachusetts"}]},
+
+{id:"MI",name:"Michigan",nick:"The Great Lakes State",cap:"Lansing",year:1837,region:"Midwest",emoji:"🚗",
+bird:"American Robin",birdEmoji:"🐦",flower:"Apple Blossom",flowerEmoji:"🌸",tree:"Eastern White Pine",treeEmoji:"🌲",
+history:"Michigan is the only state made of two separate peninsulas! It became the 26th state in 1837. Michigan touches four of the five Great Lakes — more freshwater coastline than any other state. In the early 20th century, Detroit became the world's automobile capital. Henry Ford founded the Ford Motor Company there in 1903, and later pioneered the assembly line — a revolutionary way to build cars faster and cheaper that changed manufacturing worldwide.",
+funfact:"Michigan has more freshwater coastline than any other state — 3,177 miles! You're never more than 6 miles from an inland lake, stream, or river anywhere in Michigan.",
+parks:[{name:"Pictured Rocks National Lakeshore",desc:"Colorful sandstone cliffs rise 200 feet above Lake Superior, shaped by waves into sea caves and arches."},{name:"Sleeping Bear Dunes National Lakeshore",desc:"Massive sand dunes towering 400 feet above Lake Michigan, one of America's most beautiful landscapes."}],
+landmarks:[{name:"Henry Ford Museum of American Innovation",desc:"Home to Rosa Parks' bus, Lincoln's theater chair, the Wright Brothers' bicycle shop, and much more."},{name:"Mackinac Island",desc:"A car-free island where horses and bikes are the only transport, with a famous 1780s British fort."}],
+quiz:[{q:"What car company did Henry Ford found in Detroit, Michigan?",a:"Ford Motor Company",opts:["Ford Motor Company","General Motors","Chrysler","Dodge"]},{q:"Michigan touches four of the five Great Lakes. Which one does it NOT touch?",a:"Lake Ontario",opts:["Lake Ontario","Lake Superior","Lake Michigan","Lake Huron"]}],
+links:[{label:"NPS Michigan",url:"https://www.nps.gov/state/mi/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Michigan"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/michigan"}]},
+
+{id:"MN",name:"Minnesota",nick:"Land of 10,000 Lakes",cap:"Saint Paul",year:1858,region:"Midwest",emoji:"🌊",
+bird:"Common Loon",birdEmoji:"🐦",flower:"Pink and White Lady's Slipper",flowerEmoji:"🌸",tree:"Norway Pine",treeEmoji:"🌲",
+history:"Minnesota became the 32nd state in 1858. 'Minnesota' comes from a Dakota word meaning 'sky-tinted waters.' The Ojibwe and Dakota peoples have lived here for thousands of years. Minnesota actually has over 11,000 lakes — far more than its nickname suggests! The Mississippi River begins here as a tiny stream you can almost step across. Minnesota was central to the Iron Range mining region, and those mines helped build America's steel industry.",
+funfact:"Minnesota actually has more than 11,842 lakes — the '10,000 Lakes' nickname is an undercount! The state legislature chose the round number for the license plates.",
+parks:[{name:"Voyageurs National Park",desc:"A water-based park where visitors explore interconnected lakes in canoes and houseboats along the Canadian border."},{name:"Boundary Waters Canoe Area Wilderness",desc:"One million acres of lakes and forests where paddlers can travel for days without seeing a road."}],
+landmarks:[{name:"Mall of America",desc:"The largest shopping and entertainment mall in the U.S. — it has a full amusement park inside with roller coasters!"},{name:"Boundary Waters",desc:"Over a million acres of pristine canoe country, one of the most visited wilderness areas in the world."}],
+quiz:[{q:"What great American river begins as a tiny stream in Minnesota?",a:"The Mississippi River",opts:["The Mississippi River","The Missouri River","The Ohio River","The Colorado River"]},{q:"Minnesota's nickname mentions how many lakes?",a:"10,000",opts:["10,000","5,000","11,000","20,000"]}],
+links:[{label:"NPS Minnesota",url:"https://www.nps.gov/state/mn/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Minnesota"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/minnesota"}]},
+
+{id:"MS",name:"Mississippi",nick:"The Magnolia State",cap:"Jackson",year:1817,region:"South",emoji:"🎸",
+bird:"Mockingbird",birdEmoji:"🐦",flower:"Magnolia",flowerEmoji:"🌸",tree:"Magnolia",treeEmoji:"🌳",
+history:"Mississippi became the 20th state in 1817. The Choctaw, Chickasaw, and Natchez peoples lived here for centuries. The state was a major cotton-producing region before the Civil War. The Mississippi River — the mightiest river on the continent — forms its western border. Mississippi is the birthplace of the Blues music genre, Elvis Presley (born in Tupelo), and many other legendary musicians. Clarksdale is considered the birthplace of the Blues.",
+funfact:"Mississippi is the birthplace of the Blues — the music form that gave rise to rock and roll, jazz, and much of modern music. The legendary Robert Johnson reportedly sold his soul at a crossroads here!",
+parks:[{name:"Natchez Trace Parkway",desc:"A 444-mile scenic road following an ancient path used by Native Americans, Kaintuck boatmen, and frontier travelers."},{name:"Gulf Islands National Seashore",desc:"Pristine white-sand barrier islands in the Gulf of Mexico with forts, wildlife, and beaches."}],
+landmarks:[{name:"Vicksburg National Military Park",desc:"Site of the crucial 47-day Civil War siege that gave Union forces control of the Mississippi River."},{name:"B.B. King Museum and Delta Interpretive Center",desc:"Honoring the 'King of Blues' and the rich musical heritage of the Mississippi Delta."}],
+quiz:[{q:"What music genre was born in Mississippi?",a:"The Blues",opts:["The Blues","Country","Jazz","Gospel"]},{q:"Which famous rock-and-roll singer was born in Tupelo, Mississippi?",a:"Elvis Presley",opts:["Elvis Presley","Chuck Berry","Jerry Lee Lewis","Buddy Holly"]}],
+links:[{label:"NPS Mississippi",url:"https://www.nps.gov/state/ms/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Mississippi"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/mississippi"}]},
+
+{id:"MO",name:"Missouri",nick:"The Show Me State",cap:"Jefferson City",year:1821,region:"Midwest",emoji:"🌉",
+bird:"Eastern Bluebird",birdEmoji:"🐦",flower:"White Hawthorn Blossom",flowerEmoji:"🌸",tree:"Flowering Dogwood",treeEmoji:"🌸",
+history:"Missouri became the 24th state in 1821 and was the starting point for westward expansion — the Oregon, California, and Santa Fe trails all began in Independence, Missouri. St. Louis was called the 'Gateway to the West.' Missouri was a border state during the Civil War, deeply divided between Union and Confederate sympathies. It's the birthplace of Mark Twain (Samuel Clemens), and Tom Sawyer and Huckleberry Finn's adventures are set on the Missouri and Mississippi rivers.",
+funfact:"The Gateway Arch in St. Louis is taller than the Washington Monument at 630 feet — and it sways up to one inch in strong winds, which is completely normal and safe by design!",
+parks:[{name:"Ozark National Scenic Riverways",desc:"The first national park to protect a river system — spring-fed Current and Jacks Fork Rivers with caves."},{name:"Gateway Arch National Park",desc:"America's tallest monument and museum of westward expansion right in downtown St. Louis."}],
+landmarks:[{name:"Gateway Arch",desc:"The iconic 630-foot stainless steel arch on the St. Louis riverfront, America's tallest monument."},{name:"Mark Twain Boyhood Home",desc:"The Hannibal home where Samuel Clemens grew up and became inspired to create Tom Sawyer and Huck Finn."}],
+quiz:[{q:"How tall is the Gateway Arch in St. Louis?",a:"630 feet",opts:["555 feet","630 feet","700 feet","450 feet"]},{q:"Mark Twain grew up in what Missouri town?",a:"Hannibal",opts:["Hannibal","Independence","St. Louis","Kansas City"]}],
+links:[{label:"NPS Missouri",url:"https://www.nps.gov/state/mo/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Missouri"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/missouri"}]},
+
+{id:"MT",name:"Montana",nick:"Big Sky Country",cap:"Helena",year:1889,region:"West",emoji:"🦌",
+bird:"Western Meadowlark",birdEmoji:"🐦",flower:"Bitterroot",flowerEmoji:"🌸",tree:"Ponderosa Pine",treeEmoji:"🌲",
+history:"Montana became the 41st state in 1889 and is the 4th largest state, but with one of the smallest populations — fewer people than Rhode Island! The Blackfeet, Crow, and many other Native nations have lived here for thousands of years. The Battle of Little Bighorn (1876) took place in Montana — where Lakota Sioux and Cheyenne warriors defeated General Custer's cavalry. Montana has more species of mammals than any other U.S. state and is nicknamed 'Big Sky Country' for its vast open skies.",
+funfact:"Montana has more grizzly bears than any other state except Alaska — around 1,000 grizzlies roam Montana's wilderness. It also has more elk than people in many counties!",
+parks:[{name:"Glacier National Park",desc:"'The Crown of the Continent' — over 700 miles of trails, 25 remaining glaciers (down from 150 in 1910!), and stunning peaks."},{name:"Yellowstone National Park",desc:"Shared with Wyoming and Idaho — the world's first national park, with geysers, wolves, and vast bison herds."}],
+landmarks:[{name:"Little Bighorn Battlefield National Monument",desc:"Where Native American warriors defeated Custer's 7th Cavalry in 1876 — one of history's most famous battles."},{name:"Going-to-the-Sun Road",desc:"A spectacular 50-mile mountain highway through Glacier NP that took 11 years to engineer and build."}],
+quiz:[{q:"What famous battle took place in Montana in 1876?",a:"Battle of Little Bighorn",opts:["Battle of Little Bighorn","Battle of Gettysburg","Battle of the Alamo","Battle of Bull Run"]},{q:"Montana's Glacier National Park originally had how many glaciers?",a:"About 150",opts:["About 150","About 25","About 500","About 1,000"]}],
+links:[{label:"NPS Montana",url:"https://www.nps.gov/state/mt/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Montana"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/montana"}]},
+
+{id:"NE",name:"Nebraska",nick:"The Cornhusker State",cap:"Lincoln",year:1867,region:"Midwest",emoji:"🌾",
+bird:"Western Meadowlark",birdEmoji:"🐦",flower:"Goldenrod",flowerEmoji:"🌼",tree:"Cottonwood",treeEmoji:"🌳",
+history:"Nebraska became the 37th state in 1867. 'Nebraska' comes from the Otoe language meaning 'flat water,' describing the broad, shallow Platte River. The Great Plains here were home to the Pawnee, Omaha, and other Native peoples. The most-traveled section of the Oregon Trail crossed Nebraska, and Chimney Rock was the most recognized landmark for pioneers. Nebraska is the only state with a unicameral (one-house) legislature — all others have two chambers!",
+funfact:"Nebraska is the only U.S. state with a one-chamber (unicameral) legislature — all other 49 states have two chambers. Nebraska voters chose this unique system in 1934!",
+parks:[{name:"Chimney Rock National Historic Site",desc:"A 325-foot spire that guided Oregon Trail pioneers — the most recognized landmark on the 2,000-mile trail."},{name:"Scotts Bluff National Monument",desc:"Dramatic bluffs where pioneers climbed to survey the trail ahead across the Great Plains."}],
+landmarks:[{name:"Chimney Rock",desc:"The iconic needle of rock that appeared in countless pioneer diaries as the most exciting landmark on the Oregon Trail."},{name:"Carhenge",desc:"A quirky replica of Stonehenge made from 39 old gray-painted cars in Alliance — a must-see oddity!"}],
+quiz:[{q:"Nebraska has a unicameral legislature. What does unicameral mean?",a:"One chamber",opts:["One chamber","Two chambers","No legislature","Three chambers"]},{q:"What famous trail passed through Nebraska past Chimney Rock?",a:"The Oregon Trail",opts:["The Oregon Trail","The Santa Fe Trail","The Chisholm Trail","Route 66"]}],
+links:[{label:"NPS Nebraska",url:"https://www.nps.gov/state/ne/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Nebraska"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/nebraska"}]},
+
+{id:"NV",name:"Nevada",nick:"The Silver State",cap:"Carson City",year:1864,region:"West",emoji:"🎰",
+bird:"Mountain Bluebird",birdEmoji:"🐦",flower:"Sagebrush",flowerEmoji:"🌿",tree:"Single-leaf Pinyon",treeEmoji:"🌿",
+history:"Nevada became the 36th state in 1864, quickly admitted during the Civil War to help the Union. 'Nevada' is Spanish for 'snow-covered,' referring to its Sierra Nevada mountains. The Comstock Lode silver discovery in 1859 brought thousands of miners. Nevada is the driest state in the nation. Today Nevada is actually the largest gold-producing state — much more gold than silver! Area 51, the secret government test facility, is located in Nevada's remote desert.",
+funfact:"Nevada is both the driest AND sunniest state, receiving less rainfall per year than any other — less than 10 inches annually. Parts of Nevada are as dry as the Sahara Desert!",
+parks:[{name:"Great Basin National Park",desc:"Ancient bristlecone pines (the world's oldest living trees at 5,000+ years!) and Lehman Caves with stunning formations."},{name:"Valley of Fire State Park",desc:"Nevada's oldest state park with brilliantly red sandstone formations and ancient petroglyphs."}],
+landmarks:[{name:"Hoover Dam",desc:"Built during the Great Depression by 21,000 workers in just 5 years — it was the world's largest dam when completed in 1936."},{name:"Red Rock Canyon",desc:"Dramatic red sandstone formations just 17 miles from Las Vegas, with great hiking and climbing."}],
+quiz:[{q:"What precious metal was found in the Comstock Lode, giving Nevada its nickname?",a:"Silver",opts:["Silver","Gold","Copper","Platinum"]},{q:"Hoover Dam was built on which river?",a:"The Colorado River",opts:["The Colorado River","The Nevada River","The Snake River","The Mojave River"]}],
+links:[{label:"NPS Nevada",url:"https://www.nps.gov/state/nv/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Nevada"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/nevada"}]},
+
+{id:"NH",name:"New Hampshire",nick:"The Granite State",cap:"Concord",year:1788,region:"Northeast",emoji:"🏔️",
+bird:"Purple Finch",birdEmoji:"🐦",flower:"Purple Lilac",flowerEmoji:"💜",tree:"White Birch",treeEmoji:"🌳",
+history:"New Hampshire was one of the original 13 colonies, becoming the 9th state in 1788. Remarkably, New Hampshire was the first colony to establish its own government — in January 1776, six months before the Declaration of Independence! Its motto 'Live Free or Die' reflects a fierce independent spirit dating back to the Revolution. New Hampshire holds the nation's first primary election every four years, giving it outsized influence in choosing presidential candidates.",
+funfact:"Mount Washington in New Hampshire had the world record for highest wind speed at surface level for 76 years — 231 mph recorded on April 12, 1934! That's faster than most tornadoes.",
+parks:[{name:"White Mountain National Forest",desc:"Over 750,000 acres with Mount Washington — the Northeast's highest peak and home to the 'world's worst weather.'"},{name:"Franconia Notch State Park",desc:"A spectacular mountain notch with The Flume Gorge, Echo Lake, and dramatic Cannon Mountain."}],
+landmarks:[{name:"Mount Washington",desc:"At 6,288 feet, the tallest peak in the Northeast — famous for extreme weather year-round."},{name:"Canterbury Shaker Village",desc:"A beautifully preserved 1792 religious community showcasing the Shakers' remarkable craftsmanship."}],
+quiz:[{q:"What is New Hampshire's famous state motto about freedom?",a:"Live Free or Die",opts:["Live Free or Die","Freedom and Unity","Forward","The Constitution State"]},{q:"What notable weather event happened on Mount Washington?",a:"231 mph wind record",opts:["231 mph wind record","The coldest temperature ever","The most snow ever","A volcanic eruption"]}],
+links:[{label:"NPS New Hampshire",url:"https://www.nps.gov/state/nh/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=New+Hampshire"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/new-hampshire"}]},
+
+{id:"NJ",name:"New Jersey",nick:"The Garden State",cap:"Trenton",year:1787,region:"Northeast",emoji:"🌻",
+bird:"Eastern Goldfinch",birdEmoji:"🐦",flower:"Common Blue Violet",flowerEmoji:"💜",tree:"Northern Red Oak",treeEmoji:"🌳",
+history:"New Jersey was one of the original 13 colonies, becoming the 3rd state in 1787. On a stormy Christmas night in 1776, Washington crossed the Delaware River into New Jersey to surprise the Hessian soldiers at Trenton — a turning point of the Revolution. New Jersey is the most densely populated state. Thomas Edison invented hundreds of things — including the phonograph, movie camera, and practical lightbulb — in his Menlo Park and West Orange, New Jersey laboratories.",
+funfact:"Thomas Edison filed 1,093 patents — more than any individual in U.S. history — at his New Jersey laboratories! His West Orange lab has been called the world's first research and development center.",
+parks:[{name:"Gateway National Recreation Area",desc:"Urban parks and beaches at New York Harbor including Sandy Hook, with great views of the Manhattan skyline."},{name:"Delaware Water Gap National Recreation Area",desc:"Where the Delaware River cuts through the Kittatinny Mountains with waterfalls and 70 miles of Appalachian Trail."}],
+landmarks:[{name:"Thomas Edison National Historical Park",desc:"Tour Edison's actual laboratory complex and Victorian home in West Orange — the 'invention factory.'"},{name:"Cape May Victorian District",desc:"Over 600 Victorian homes in one of America's most intact 19th-century resort towns."}],
+quiz:[{q:"Which inventor worked in his New Jersey laboratories to create the lightbulb and phonograph?",a:"Thomas Edison",opts:["Thomas Edison","Alexander Graham Bell","Nikola Tesla","Benjamin Franklin"]},{q:"Washington crossed what river on Christmas 1776 to attack Trenton, New Jersey?",a:"The Delaware River",opts:["The Delaware River","The Hudson River","The Potomac River","The Raritan River"]}],
+links:[{label:"NPS New Jersey",url:"https://www.nps.gov/state/nj/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=New+Jersey"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/new-jersey"}]},
+
+{id:"NM",name:"New Mexico",nick:"Land of Enchantment",cap:"Santa Fe",year:1912,region:"West",emoji:"🌶️",
+bird:"Greater Roadrunner",birdEmoji:"🐦",flower:"Yucca Flower",flowerEmoji:"🌸",tree:"Piñon Pine",treeEmoji:"🌿",
+history:"New Mexico is one of America's most ancient settled places — Pueblo peoples have lived here for over 2,000 years, building multi-story adobe villages called pueblos. Spanish colonizers arrived in 1598, and Santa Fe (founded 1610) is the oldest capital city in the U.S.! New Mexico became the 47th state in 1912. The Trinity Site in New Mexico is where the world's first atomic bomb was tested on July 16, 1945 — changing world history forever.",
+funfact:"Santa Fe, founded in 1610, is the oldest capital city in the United States — 10 years older than Plymouth Rock! People have been living continuously in its Pueblo settlements for 1,000 years.",
+parks:[{name:"Carlsbad Caverns National Park",desc:"Massive underground caves — and at dusk, 400,000 Mexican free-tailed bats spiral out of the cave entrance!"},{name:"White Sands National Park",desc:"The world's largest gypsum dune field — pure white sand dunes stretching for miles that you can sled on!"}],
+landmarks:[{name:"Taos Pueblo",desc:"A UNESCO World Heritage Site — people have lived continuously in these multi-story adobe buildings for over 1,000 years."},{name:"Roswell",desc:"Famous as the site of a 1947 UFO crash report — the town now has a fun UFO museum and festivals."}],
+quiz:[{q:"Santa Fe, New Mexico is the oldest what in the United States?",a:"Capital city",opts:["Capital city","City","University","Church"]},{q:"What famous weapons test took place in New Mexico in 1945?",a:"The first atomic bomb",opts:["The first atomic bomb","The first rocket launch","The first jet airplane","The first nuclear reactor"]}],
+links:[{label:"NPS New Mexico",url:"https://www.nps.gov/state/nm/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=New+Mexico"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/new-mexico"}]},
+
+{id:"NY",name:"New York",nick:"The Empire State",cap:"Albany",year:1788,region:"Northeast",emoji:"🗽",
+bird:"Eastern Bluebird",birdEmoji:"🐦",flower:"Rose",flowerEmoji:"🌹",tree:"Sugar Maple",treeEmoji:"🍁",
+history:"New York became the 11th state in 1788 and is home to New York City — the largest city in the United States. The Dutch founded New Amsterdam (renamed New York) in 1626. New York City was the nation's first capital, where George Washington was inaugurated as president in 1789. The Statue of Liberty, a gift from France, has welcomed immigrants arriving in New York Harbor since 1886. New York has been central to American culture, finance, immigration, and the arts for four centuries.",
+funfact:"Over 800 languages are spoken in New York City — more than in any other city on Earth! That makes it the most linguistically diverse city in world history.",
+parks:[{name:"Fire Island National Seashore",desc:"A wild barrier island with free-roaming deer, beautiful beaches, and a historic lighthouse."},{name:"Saratoga National Historical Park",desc:"Site of the 1777 Battles of Saratoga — convincing France to ally with America and turning the Revolution's tide."}],
+landmarks:[{name:"Statue of Liberty",desc:"A gift from France representing democracy and freedom, welcoming millions of immigrants since 1886."},{name:"Niagara Falls",desc:"One of the world's most powerful waterfalls on the New York-Canada border — 750,000 gallons per second!"}],
+quiz:[{q:"The Statue of Liberty was a gift from which country?",a:"France",opts:["France","England","Italy","Germany"]},{q:"What was New York City's original Dutch name?",a:"New Amsterdam",opts:["New Amsterdam","New Netherlands","Fort Orange","New Rotterdam"]}],
+links:[{label:"NPS New York",url:"https://www.nps.gov/state/ny/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=New+York"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/new-york"}]},
+
+{id:"NC",name:"North Carolina",nick:"The Tar Heel State",cap:"Raleigh",year:1789,region:"South",emoji:"✈️",
+bird:"Northern Cardinal",birdEmoji:"🐦",flower:"Dogwood",flowerEmoji:"🌸",tree:"Longleaf Pine",treeEmoji:"🌲",
+history:"North Carolina was one of the original 13 colonies, becoming the 12th state in 1789. 'The Lost Colony' of Roanoke Island mysteriously disappeared in the 1580s — over 100 settlers vanished without a trace and the mystery has never been solved! On December 17, 1903, Orville Wright made the world's first successful powered airplane flight at Kitty Hawk, North Carolina. North Carolina's Great Smoky Mountains are the most visited national park in all of America.",
+funfact:"The Wright Brothers' first flight at Kitty Hawk on December 17, 1903 lasted just 12 seconds and covered only 120 feet — shorter than the wingspan of a modern Boeing 737!",
+parks:[{name:"Great Smoky Mountains National Park",desc:"The most visited national park in the U.S. — ancient rounded mountains with fireflies, black bears, and mist-shrouded valleys."},{name:"Cape Hatteras National Seashore",desc:"The 'Graveyard of the Atlantic' — wild barrier islands with dramatic lighthouses and over 600 recorded shipwrecks."}],
+landmarks:[{name:"Wright Brothers National Memorial",desc:"The exact spot at Kill Devil Hills, Kitty Hawk, where human powered flight began on December 17, 1903."},{name:"Biltmore Estate",desc:"America's largest private home, built by George Vanderbilt in 1895 with 250 rooms on an 8,000-acre estate."}],
+quiz:[{q:"The first airplane flight happened in what North Carolina location?",a:"Kitty Hawk",opts:["Kitty Hawk","Charlotte","Raleigh","Asheville"]},{q:"What happened to the Roanoke Colony in North Carolina in the 1580s?",a:"All the settlers mysteriously disappeared",opts:["All the settlers mysteriously disappeared","They were attacked by pirates","They moved to Virginia","They returned to England"]}],
+links:[{label:"NPS North Carolina",url:"https://www.nps.gov/state/nc/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=North+Carolina"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/north-carolina"}]},
+
+{id:"ND",name:"North Dakota",nick:"The Peace Garden State",cap:"Bismarck",year:1889,region:"Midwest",emoji:"🌾",
+bird:"Western Meadowlark",birdEmoji:"🐦",flower:"Wild Prairie Rose",flowerEmoji:"🌹",tree:"American Elm",treeEmoji:"🌳",
+history:"North Dakota became the 39th or 40th state in 1889 — admitted the same day as South Dakota! President Harrison shuffled the papers so no one would know which signed first. The Mandan, Hidatsa, and Arikara peoples have lived here for centuries. Lewis and Clark spent the crucial winter of 1804-05 with the Mandan people here, where they met Sacagawea and her husband. Today North Dakota produces more sunflowers, durum wheat, flaxseed, and honey than any other state.",
+funfact:"North Dakota and South Dakota were admitted on the exact same day — November 2, 1889 — and President Harrison shuffled the papers so neither state would know who was 'first'!",
+parks:[{name:"Theodore Roosevelt National Park",desc:"Where future President Roosevelt came to hunt and grieve — and fell in love with conservation. Bison, wild horses, prairie dogs!"},{name:"International Peace Garden",desc:"A beautiful 2,300-acre garden straddling the U.S.-Canada border, dedicated to lasting peace between the two nations."}],
+landmarks:[{name:"Knife River Indian Villages",desc:"Where Lewis and Clark met Sacagawea and spent the winter before heading to the Pacific in 1805."},{name:"Fort Abraham Lincoln",desc:"The frontier fort from which General Custer launched his fatal expedition to Little Bighorn."}],
+quiz:[{q:"North Dakota is where Lewis and Clark met which important guide?",a:"Sacagawea",opts:["Sacagawea","Pocahontas","Sequoyah","Sitting Bull"]},{q:"What did Theodore Roosevelt fall in love with in North Dakota that led him to protect nature?",a:"The badlands wilderness",opts:["The badlands wilderness","The bison","A Native American tribe","The river system"]}],
+links:[{label:"NPS North Dakota",url:"https://www.nps.gov/state/nd/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=North+Dakota"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/north-dakota"}]},
+
+{id:"OH",name:"Ohio",nick:"The Buckeye State",cap:"Columbus",year:1803,region:"Midwest",emoji:"🚀",
+bird:"Northern Cardinal",birdEmoji:"🐦",flower:"Scarlet Carnation",flowerEmoji:"🌸",tree:"Ohio Buckeye",treeEmoji:"🌳",
+history:"Ohio became the 17th state in 1803. More U.S. presidents were born in Ohio than in any other state — 7 in total! The Wright Brothers were born in Dayton, Ohio (though they flew in North Carolina). Neil Armstrong, the first person to walk on the Moon in 1969, was from Wapakoneta, Ohio. During the Industrial Revolution, Cleveland and Akron became major industrial cities. Ohio's location between the East Coast and the Midwest made it crucial to American expansion.",
+funfact:"Ohio is called the 'Mother of Presidents' — 7 of the first 25 U.S. presidents were born in Ohio! No other state comes close to that record.",
+parks:[{name:"Cuyahoga Valley National Park",desc:"An urban national park with a scenic railway, Brandywine Falls, and the historic Ohio & Erie Canal towpath."},{name:"Hocking Hills State Park",desc:"Dramatic sandstone caves, deep gorges, and beautiful waterfalls in the foothills of the Appalachians."}],
+landmarks:[{name:"Rock and Roll Hall of Fame",desc:"Cleveland's stunning lakeside museum celebrating the history and artists of rock music — endlessly cool."},{name:"National Museum of the U.S. Air Force",desc:"The world's largest aviation museum in Dayton, with aircraft from the Wright Brothers through the Space Age."}],
+quiz:[{q:"Neil Armstrong, the first man on the Moon, was from which Ohio town?",a:"Wapakoneta",opts:["Wapakoneta","Columbus","Cleveland","Dayton"]},{q:"How many U.S. presidents were born in Ohio?",a:"7",opts:["7","4","10","5"]}],
+links:[{label:"NPS Ohio",url:"https://www.nps.gov/state/oh/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Ohio"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/ohio"}]},
+
+{id:"OK",name:"Oklahoma",nick:"The Sooner State",cap:"Oklahoma City",year:1907,region:"South",emoji:"🌪️",
+bird:"Scissor-tailed Flycatcher",birdEmoji:"🐦",flower:"Oklahoma Rose",flowerEmoji:"🌹",tree:"Eastern Redbud",treeEmoji:"🌸",
+history:"Oklahoma became the 46th state in 1907. Its name comes from Choctaw words meaning 'red people.' Oklahoma has 39 federally recognized Native American tribes — more than any other state — reflecting its history as 'Indian Territory' where tribes were forcibly relocated during the tragic Trail of Tears in the 1830s. The Dust Bowl of the 1930s devastated Oklahoma's farmlands, driving thousands of 'Okies' to California in search of work and a better life.",
+funfact:"Oklahoma has more Native American tribal nations than any other state — 39 federally recognized tribes call Oklahoma home, representing over 60 different languages and cultures!",
+parks:[{name:"Wichita Mountains Wildlife Refuge",desc:"One of America's oldest refuges, where 650 free-roaming bison, elk, and longhorn cattle still thunder across the plains."},{name:"Chickasaw National Recreation Area",desc:"Natural mineral springs and clear swimming holes used for hundreds of years by the Chickasaw Nation."}],
+landmarks:[{name:"Oklahoma City National Memorial",desc:"A deeply moving tribute to the 168 people killed in the 1995 Oklahoma City federal building bombing."},{name:"National Cowboy & Western Heritage Museum",desc:"The world's foremost museum of the American West — art, artifacts, and rodeo history."}],
+quiz:[{q:"What disaster struck Oklahoma's farmland in the 1930s?",a:"The Dust Bowl",opts:["The Dust Bowl","A great flood","A volcanic eruption","A locust plague"]},{q:"What does 'Oklahoma' mean in the Choctaw language?",a:"Red people",opts:["Red people","Great plains","Windy land","Five rivers"]}],
+links:[{label:"NPS Oklahoma",url:"https://www.nps.gov/state/ok/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Oklahoma"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/oklahoma"}]},
+
+{id:"OR",name:"Oregon",nick:"The Beaver State",cap:"Salem",year:1859,region:"West",emoji:"🌲",
+bird:"Western Meadowlark",birdEmoji:"🐦",flower:"Oregon Grape",flowerEmoji:"🌼",tree:"Douglas Fir",treeEmoji:"🌲",
+history:"Oregon became the 33rd state in 1859. Over 400,000 pioneers traveled the 2,000-mile Oregon Trail between 1843 and 1869, ending their journey in Oregon's Willamette Valley. The Chinook, Klamath, and many other Native peoples had thriving cultures here for thousands of years. Oregon's landscapes are extraordinarily diverse — volcanic mountains, dense coastal rainforests, vast high desert, and Crater Lake, the deepest lake in the United States at 1,943 feet.",
+funfact:"Crater Lake in Oregon is so deep (1,943 feet) and so clear that scientists can see objects 143 feet underwater. You could stack three Empire State Buildings in it and still have room!",
+parks:[{name:"Crater Lake National Park",desc:"A collapsed volcano filled with impossibly blue water — the deepest and one of the clearest lakes in the U.S."},{name:"Columbia River Gorge National Scenic Area",desc:"A dramatic canyon with over 90 waterfalls, the most in North America, carved by Ice Age floods."}],
+landmarks:[{name:"Multnomah Falls",desc:"Oregon's most visited attraction — a stunning 620-foot waterfall just 30 miles east of Portland."},{name:"Crater Lake Lodge",desc:"A historic 1915 lodge perched on the crater rim with breathtaking views of the impossibly blue lake."}],
+quiz:[{q:"How deep is Crater Lake in Oregon?",a:"1,943 feet",opts:["1,943 feet","500 feet","800 feet","2,500 feet"]},{q:"The Oregon Trail ended in which valley?",a:"The Willamette Valley",opts:["The Willamette Valley","The Columbia Valley","The Snake River Valley","The Crater Valley"]}],
+links:[{label:"NPS Oregon",url:"https://www.nps.gov/state/or/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Oregon"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/oregon"}]},
+
+{id:"PA",name:"Pennsylvania",nick:"The Keystone State",cap:"Harrisburg",year:1787,region:"Northeast",emoji:"🔔",
+bird:"Ruffed Grouse",birdEmoji:"🐦",flower:"Mountain Laurel",flowerEmoji:"🌸",tree:"Eastern Hemlock",treeEmoji:"🌲",
+history:"Pennsylvania was one of the original 13 colonies, becoming the 2nd state in 1787. Philadelphia was the birthplace of American democracy — the Declaration of Independence (1776) and the U.S. Constitution (1787) were both written there! The Liberty Bell, symbol of American freedom, is displayed in Philadelphia. The Battle of Gettysburg (July 1-3, 1863) was the bloodiest battle of the Civil War, with 50,000 casualties, and Lincoln delivered his famous Gettysburg Address at the dedication of the cemetery.",
+funfact:"The Liberty Bell weighs 2,080 pounds and cracked the very first time it was rung after arriving from England in 1752! It was recast twice before getting its famous crack permanently in 1846.",
+parks:[{name:"Gettysburg National Military Park",desc:"Site of the pivotal three-day Civil War battle in 1863 — where Lincoln delivered the immortal Gettysburg Address."},{name:"Valley Forge National Historical Park",desc:"Where Washington's army endured the brutal winter of 1777-78 and emerged a disciplined, determined force."}],
+landmarks:[{name:"Independence Hall",desc:"Where both the Declaration of Independence and the U.S. Constitution were debated and signed."},{name:"Liberty Bell Center",desc:"See the famous bell that rang to announce the first public reading of the Declaration of Independence."}],
+quiz:[{q:"Both the Declaration of Independence and the Constitution were written in what Pennsylvania city?",a:"Philadelphia",opts:["Philadelphia","Harrisburg","Pittsburgh","Gettysburg"]},{q:"What famous Civil War speech did Lincoln give in Pennsylvania?",a:"The Gettysburg Address",opts:["The Gettysburg Address","The Emancipation Proclamation","The Inaugural Address","The Farewell Address"]}],
+links:[{label:"NPS Pennsylvania",url:"https://www.nps.gov/state/pa/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Pennsylvania"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/pennsylvania"}]},
+
+{id:"RI",name:"Rhode Island",nick:"The Ocean State",cap:"Providence",year:1790,region:"Northeast",emoji:"⚓",
+bird:"Rhode Island Red Chicken",birdEmoji:"🐔",flower:"Violet",flowerEmoji:"💜",tree:"Red Maple",treeEmoji:"🍁",
+history:"Rhode Island is the smallest state but has an outsized history! Founded by Roger Williams in 1636 after he was banished from Massachusetts for promoting religious freedom, Rhode Island became a haven for people of all faiths. Remarkably, Rhode Island was the first colony to declare independence from Britain on May 4, 1776 — two full months before the Declaration! Yet it was the last of the original 13 colonies to ratify the Constitution (1790).",
+funfact:"Rhode Island has the longest official state name of any U.S. state: 'State of Rhode Island and Providence Plantations' — 7 words for the smallest state! In 2020, voters approved shortening it to just 'Rhode Island.'",
+parks:[{name:"Breakers Mansion",desc:"The grandest of Newport's Gilded Age estates — the Vanderbilt's summer cottage with 70 rooms and 14 bathrooms!"},{name:"Colt State Park",desc:"A beautiful 464-acre park on Narragansett Bay with meadows, picnic areas, and ocean views."}],
+landmarks:[{name:"The Breakers",desc:"An 1895 summer mansion built for Cornelius Vanderbilt II with 70 rooms — now a museum visited by half a million people."},{name:"Newport Cliff Walk",desc:"A 3.5-mile National Recreation Trail along dramatic Atlantic Ocean cliffs past Newport's famous mansions."}],
+quiz:[{q:"Rhode Island was the first colony to declare independence. When did it happen?",a:"May 4, 1776",opts:["May 4, 1776","July 4, 1776","January 1, 1776","December 25, 1776"]},{q:"Who founded Rhode Island after being banished from Massachusetts?",a:"Roger Williams",opts:["Roger Williams","William Penn","John Smith","Peter Stuyvesant"]}],
+links:[{label:"NPS Rhode Island",url:"https://www.nps.gov/state/ri/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Rhode+Island"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/rhode-island"}]},
+
+{id:"SC",name:"South Carolina",nick:"The Palmetto State",cap:"Columbia",year:1788,region:"South",emoji:"🌴",
+bird:"Carolina Wren",birdEmoji:"🐦",flower:"Yellow Jessamine",flowerEmoji:"🌼",tree:"Sabal Palmetto",treeEmoji:"🌴",
+history:"South Carolina was one of the original 13 colonies, becoming the 8th state in 1788. The Civil War began here — Confederate forces fired on Fort Sumter in Charleston Harbor on April 12, 1861, starting four years of devastating war. South Carolina was also the first state to secede from the Union. The Gullah Geechee people, descendants of enslaved Africans who preserved a unique African-American culture on the Sea Islands, maintain extraordinary traditions here.",
+funfact:"The first shots of the American Civil War were fired at Fort Sumter in South Carolina's Charleston Harbor on April 12, 1861. The war that followed lasted four years and cost 620,000 lives.",
+parks:[{name:"Congaree National Park",desc:"The largest intact old-growth bottomland hardwood forest in the U.S. — massive champion trees towering 100+ feet."},{name:"Fort Sumter National Monument",desc:"Take a boat to the island fort in Charleston Harbor where the Civil War began in 1861."}],
+landmarks:[{name:"Rainbow Row, Charleston",desc:"A row of 13 colorful pastel Georgian townhouses — one of the most photographed streets in America."},{name:"Magnolia Plantation and Gardens",desc:"One of America's oldest public gardens, open since 1870, with centuries of history on the Ashley River."}],
+quiz:[{q:"The first shots of the Civil War were fired at which South Carolina fort?",a:"Fort Sumter",opts:["Fort Sumter","Fort Moultrie","Fort McHenry","Fort Ticonderoga"]},{q:"South Carolina is nicknamed 'The _____ State' for its state tree?",a:"Palmetto",opts:["Palmetto","Magnolia","Peach","Carolina"]}],
+links:[{label:"NPS South Carolina",url:"https://www.nps.gov/state/sc/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=South+Carolina"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/south-carolina"}]},
+
+{id:"SD",name:"South Dakota",nick:"The Mount Rushmore State",cap:"Pierre",year:1889,region:"Midwest",emoji:"🗿",
+bird:"Ring-necked Pheasant",birdEmoji:"🐦",flower:"Pasque Flower",flowerEmoji:"🌸",tree:"Black Hills Spruce",treeEmoji:"🌲",
+history:"South Dakota became the 40th state in 1889. The Lakota Sioux people have lived on the Great Plains for centuries — the Black Hills are considered deeply sacred to them, called 'Paha Sapa.' Gold was discovered in the Black Hills in 1874, violating treaties with the Lakota and triggering conflict. Great leaders like Sitting Bull and Crazy Horse resisted the invasion of their lands. Mount Rushmore was carved into the Black Hills granite between 1927 and 1941 by sculptor Gutzon Borglum.",
+funfact:"Mount Rushmore's presidential faces are each 60 feet tall! If the presidents had full bodies to match, they'd stand 465 feet tall — taller than the Washington Monument.",
+parks:[{name:"Badlands National Park",desc:"An otherworldly landscape of eroded buttes and spires rich with fossils — and home to free-roaming bison."},{name:"Wind Cave National Park",desc:"One of the world's longest and most complex caves with unique boxwork formations found nowhere else."}],
+landmarks:[{name:"Mount Rushmore National Memorial",desc:"The faces of Washington, Jefferson, Theodore Roosevelt, and Lincoln carved into Black Hills granite."},{name:"Crazy Horse Memorial",desc:"A mountain carving of the Lakota warrior still under construction — when finished, it will be the world's largest sculpture."}],
+quiz:[{q:"Who are the four presidents carved on Mount Rushmore?",a:"Washington, Jefferson, T. Roosevelt, Lincoln",opts:["Washington, Jefferson, T. Roosevelt, Lincoln","Washington, Adams, Jefferson, Madison","Lincoln, Grant, Roosevelt, Wilson","Washington, Lincoln, FDR, Kennedy"]},{q:"The Black Hills are considered sacred by which Native American people?",a:"The Lakota Sioux",opts:["The Lakota Sioux","The Cheyenne","The Navajo","The Apache"]}],
+links:[{label:"NPS South Dakota",url:"https://www.nps.gov/state/sd/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=South+Dakota"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/south-dakota"}]},
+
+{id:"TN",name:"Tennessee",nick:"The Volunteer State",cap:"Nashville",year:1796,region:"South",emoji:"🎵",
+bird:"Mockingbird",birdEmoji:"🐦",flower:"Iris",flowerEmoji:"💜",tree:"Tulip Poplar",treeEmoji:"🌳",
+history:"Tennessee became the 16th state in 1796. It's called the Volunteer State because Tennesseans volunteered in huge numbers for the War of 1812. President Andrew Jackson, the 7th President, was from Tennessee. Memphis is the birthplace of the Blues and where Elvis Presley lived — his Graceland mansion is the second most visited home in America after the White House! Nashville is the world capital of country music, home to the Grand Ole Opry radio program since 1927.",
+funfact:"Tennessee is the birthplace of both blues music (Memphis) and country music (Nashville) — two of America's most important original music forms emerged from this one state!",
+parks:[{name:"Great Smoky Mountains National Park",desc:"The most visited national park in the U.S. with ancient Appalachian mountains, 1,500 types of plants, and magical firefly displays."},{name:"Shiloh National Military Park",desc:"Site of a devastating two-day Civil War battle in April 1862 with 23,000 combined casualties."}],
+landmarks:[{name:"Graceland",desc:"Elvis Presley's Memphis mansion — the second most visited private home in America, drawing 500,000 visitors annually."},{name:"Grand Ole Opry",desc:"America's longest-running radio program (since 1927) — the legendary home stage of country music in Nashville."}],
+quiz:[{q:"Whose Memphis home, Graceland, is the second most visited private home in America?",a:"Elvis Presley",opts:["Elvis Presley","Johnny Cash","Dolly Parton","Roy Acuff"]},{q:"Why is Tennessee called 'The Volunteer State'?",a:"Tennesseans volunteered enthusiastically for the War of 1812",opts:["Tennesseans volunteered enthusiastically for the War of 1812","The state has many volunteers in its government","It was the first to volunteer for the union","Tennessee volunteers cleared forests for settlers"]}],
+links:[{label:"NPS Tennessee",url:"https://www.nps.gov/state/tn/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Tennessee"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/tennessee"}]},
+
+{id:"TX",name:"Texas",nick:"The Lone Star State",cap:"Austin",year:1845,region:"South",emoji:"⭐",
+bird:"Northern Mockingbird",birdEmoji:"🐦",flower:"Bluebonnet",flowerEmoji:"💙",tree:"Pecan",treeEmoji:"🌳",
+history:"Texas has a unique history — it was an independent country called the Republic of Texas from 1836 to 1845! Before that, it was part of Mexico, and before that, part of Spain's empire for 300 years. The famous Battle of the Alamo in 1836 is where 189 Texan defenders held off a Mexican army of thousands for 13 heroic days. Texas became the 28th state in 1845. It's the second largest state in both area and population. Texas produces more oil, cattle, and cotton than any other state.",
+funfact:"Texas was its own independent country — the Republic of Texas — for nine years from 1836 to 1845, with its own president, army, and navy! It's the only U.S. state that was once a fully recognized independent nation.",
+parks:[{name:"Big Bend National Park",desc:"Where the Rio Grande carves spectacular canyons along the Mexican border — remote, wild, and breathtaking."},{name:"Guadalupe Mountains National Park",desc:"Home to the highest peak in Texas (8,751 ft) and a perfectly preserved ancient fossil reef from a prehistoric sea."}],
+landmarks:[{name:"The Alamo",desc:"The 1836 battle site in San Antonio where Texas defenders fought bravely for independence — 'Remember the Alamo!'"},{name:"Space Center Houston",desc:"NASA's official visitor center — see real spacecrafts, moon rocks, and tour the historic mission control."}],
+quiz:[{q:"Texas was an independent country for nine years. What was it called?",a:"The Republic of Texas",opts:["The Republic of Texas","The Texas Territory","The Lone Star Republic","The Western Republic"]},{q:"The Battle of the Alamo took place in which Texas city?",a:"San Antonio",opts:["San Antonio","Austin","Houston","Dallas"]}],
+links:[{label:"NPS Texas",url:"https://www.nps.gov/state/tx/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Texas"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/texas"}]},
+
+{id:"UT",name:"Utah",nick:"The Beehive State",cap:"Salt Lake City",year:1896,region:"West",emoji:"🏜️",
+bird:"California Gull",birdEmoji:"🐦",flower:"Sego Lily",flowerEmoji:"🌸",tree:"Quaking Aspen",treeEmoji:"🌳",
+history:"Utah became the 45th state in 1896. The Ancestral Puebloans, Ute, and Navajo peoples lived here long before European contact. Mormon pioneers led by Brigham Young arrived in 1847 after crossing 1,300 miles of wilderness, declaring 'This is the right place!' Utah has some of the most spectacular red-rock landscapes on Earth — five national parks, the Bonneville Salt Flats, and the Great Salt Lake, which is saltier than the ocean. The transcontinental railroad was completed in Utah in 1869.",
+funfact:"Utah's Great Salt Lake is 3 to 5 times saltier than the ocean — so salty that almost nothing can live in it, and you float so easily you'd have to try hard to swim underwater!",
+parks:[{name:"Arches National Park",desc:"Over 2,000 natural sandstone arches — more than anywhere else on Earth, including the famous Delicate Arch."},{name:"Zion National Park",desc:"Soaring red and white sandstone cliffs with the Virgin River carving through narrow slot canyons."}],
+landmarks:[{name:"Delicate Arch",desc:"Utah's most iconic natural arch — 52 feet tall, free-standing, and featured on the Utah license plate."},{name:"Golden Spike National Historical Park",desc:"Where the transcontinental railroad was completed on May 10, 1869 — linking America coast to coast."}],
+quiz:[{q:"How many natural arches does Utah's Arches National Park contain?",a:"Over 2,000",opts:["Over 2,000","About 500","About 100","About 50"]},{q:"The Great Salt Lake is saltier than what?",a:"The ocean",opts:["The ocean","A swimming pool","The Dead Sea","A salt shaker"]}],
+links:[{label:"NPS Utah",url:"https://www.nps.gov/state/ut/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Utah"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/utah"}]},
+
+{id:"VT",name:"Vermont",nick:"The Green Mountain State",cap:"Montpelier",year:1791,region:"Northeast",emoji:"🍁",
+bird:"Hermit Thrush",birdEmoji:"🐦",flower:"Red Clover",flowerEmoji:"🌺",tree:"Sugar Maple",treeEmoji:"🍁",
+history:"Vermont became the 14th state in 1791 — the first state added after the original 13 colonies. 'Vermont' comes from French words meaning 'green mountain.' Vermont was a true pioneer in civil rights — it was the first state to ban slavery, in its 1777 constitution, nine years before the U.S. Constitution was written! Vermont is famous for maple syrup (producing 40% of America's supply), brilliant fall foliage, and skiing.",
+funfact:"Vermont produces more maple syrup than any other U.S. state — about 40% of the entire country's maple syrup comes from Vermont's sugar maple trees! One tree produces just one to two gallons per year.",
+parks:[{name:"Green Mountain National Forest",desc:"Beautiful forested mountains with the Long Trail — the oldest long-distance hiking trail in the U.S., predating the Appalachian Trail."},{name:"Marsh-Billings-Rockefeller National Historical Park",desc:"America's only national park focused on the history of conservation thinking and forest stewardship."}],
+landmarks:[{name:"Montpelier",desc:"The smallest U.S. state capital city — a charming Vermont town with fewer than 8,000 people, no McDonald's downtown!"},{name:"Stowe Village",desc:"A picturesque Vermont ski town where the real Von Trapp family of 'The Sound of Music' settled in 1942."}],
+quiz:[{q:"Vermont was the first state to ban what in its 1777 constitution?",a:"Slavery",opts:["Slavery","Child labor","Alcohol","Weapons"]},{q:"Vermont produces about what percentage of the U.S. maple syrup supply?",a:"40%",opts:["40%","10%","70%","25%"]}],
+links:[{label:"NPS Vermont",url:"https://www.nps.gov/state/vt/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Vermont"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/vermont"}]},
+
+{id:"VA",name:"Virginia",nick:"Old Dominion",cap:"Richmond",year:1788,region:"South",emoji:"🏛️",
+bird:"Northern Cardinal",birdEmoji:"🐦",flower:"American Dogwood",flowerEmoji:"🌸",tree:"Flowering Dogwood",treeEmoji:"🌸",
+history:"Virginia was one of the original 13 colonies, becoming the 10th state in 1788. It's often called 'the Birthplace of America' — the first permanent English settlement was at Jamestown in 1607. Eight U.S. Presidents were born in Virginia — more than any other state, including Washington, Jefferson, Madison, and Monroe. The Civil War ended in Virginia when General Robert E. Lee surrendered to Ulysses Grant at Appomattox Court House on April 9, 1865.",
+funfact:"Eight U.S. presidents were born in Virginia — more than any other state! They include George Washington, Thomas Jefferson, James Madison, James Monroe, William Henry Harrison, John Tyler, James Polk, and Zachary Taylor.",
+parks:[{name:"Shenandoah National Park",desc:"The beautiful Blue Ridge Mountains with the famous Skyline Drive, cascading waterfalls, and deer everywhere."},{name:"Colonial National Historical Park",desc:"Jamestown (America's first colony, 1607) and Yorktown (where the Revolution ended, 1781) — history's bookends!"}],
+landmarks:[{name:"Colonial Williamsburg",desc:"A world-class living history museum where costumed interpreters recreate Colonial American life."},{name:"Monticello",desc:"Thomas Jefferson's brilliantly self-designed hilltop plantation home — a UNESCO World Heritage Site."}],
+quiz:[{q:"The first permanent English settlement in America was in Virginia. What was it called?",a:"Jamestown",opts:["Jamestown","Plymouth","Williamsburg","Yorktown"]},{q:"Where did the Civil War officially end, in Virginia?",a:"Appomattox Court House",opts:["Appomattox Court House","Richmond","Gettysburg","Fredericksburg"]}],
+links:[{label:"NPS Virginia",url:"https://www.nps.gov/state/va/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Virginia"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/virginia"}]},
+
+{id:"WA",name:"Washington",nick:"The Evergreen State",cap:"Olympia",year:1889,region:"West",emoji:"🌋",
+bird:"Willow Goldfinch",birdEmoji:"🐦",flower:"Coast Rhododendron",flowerEmoji:"🌸",tree:"Western Hemlock",treeEmoji:"🌲",
+history:"Washington became the 42nd state in 1889 — the only state named after a U.S. president! The Chinook, Lummi, and many other Native peoples have lived here for thousands of years. Mount St. Helens erupted catastrophically on May 18, 1980, killing 57 people and blasting 1,300 feet off the mountaintop — one of the most powerful eruptions in U.S. history. Washington is the top apple producer in the nation and home to Boeing, Microsoft, Amazon, and Starbucks.",
+funfact:"Washington produces about 60% of all the apples grown in the United States! The state's unique combination of volcanic soil, mountain water, and sunny days creates perfect apple-growing conditions.",
+parks:[{name:"Olympic National Park",desc:"Three ecosystems in one park: glaciated peaks, temperate rainforest, and wild Pacific coastline — each incredibly different."},{name:"Mount Rainier National Park",desc:"An active stratovolcano with the most glacial ice of any mountain in the contiguous U.S. — 26 named glaciers!"}],
+landmarks:[{name:"Mount St. Helens National Volcanic Monument",desc:"An active volcano that erupted explosively in 1980, creating a dramatic blast zone still recovering today."},{name:"Space Needle",desc:"Seattle's futuristic 605-foot tower built for the 1962 World's Fair, with a revolving restaurant at the top."}],
+quiz:[{q:"Washington is the only state named after a what?",a:"U.S. President",opts:["U.S. President","Native American tribe","Spanish explorer","British king"]},{q:"What major natural disaster struck Washington's Mount St. Helens in 1980?",a:"A volcanic eruption",opts:["A volcanic eruption","A massive earthquake","A landslide","A tsunami"]}],
+links:[{label:"NPS Washington",url:"https://www.nps.gov/state/wa/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Washington"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/washington"}]},
+
+{id:"WV",name:"West Virginia",nick:"The Mountain State",cap:"Charleston",year:1863,region:"South",emoji:"⛏️",
+bird:"Northern Cardinal",birdEmoji:"🐦",flower:"Rhododendron",flowerEmoji:"🌸",tree:"Sugar Maple",treeEmoji:"🍁",
+history:"West Virginia has one of history's most unique origin stories — it was literally born from the Civil War! When Virginia voted to secede in 1861, western Virginia's counties refused to leave the Union. West Virginia became a state in 1863, in the middle of the war — one of only two states created during wartime. Virtually all of the state is mountainous, earning it the nickname 'The Mountain State.' Coal mining was central to West Virginia's economy for well over a century.",
+funfact:"West Virginia is one of only two states created during wartime — it was born right out of the Civil War in 1863 when mountainous western Virginia refused to follow the rest of Virginia into secession!",
+parks:[{name:"New River Gorge National Park",desc:"America's newest national park! Despite its name, the New River is one of North America's oldest — over 300 million years old."},{name:"Seneca Rocks",desc:"Dramatic quartzite fin rock formations rising 900 feet above the valley floor, beloved by rock climbers."}],
+landmarks:[{name:"New River Gorge Bridge",desc:"The longest steel arch bridge in the Western Hemisphere — and on Bridge Day each October, people rappel off it!"},{name:"Harpers Ferry National Historical Park",desc:"Where abolitionist John Brown raided the federal armory in 1859, accelerating the path to Civil War."}],
+quiz:[{q:"Why was West Virginia created as a separate state in 1863?",a:"Western counties refused to secede from the Union",opts:["Western counties refused to secede from the Union","It was purchased from Virginia","Congress divided Virginia as punishment","The mountains made it too hard to govern together"]},{q:"New River Gorge became a national park in what year?",a:"2020",opts:["2020","1990","1975","2005"]}],
+links:[{label:"NPS West Virginia",url:"https://www.nps.gov/state/wv/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=West+Virginia"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/west-virginia"}]},
+
+{id:"WI",name:"Wisconsin",nick:"The Badger State",cap:"Madison",year:1848,region:"Midwest",emoji:"🧀",
+bird:"American Robin",birdEmoji:"🐦",flower:"Wood Violet",flowerEmoji:"💜",tree:"Sugar Maple",treeEmoji:"🍁",
+history:"Wisconsin became the 30th state in 1848. The Ojibwe, Menominee, and other peoples have lived here for thousands of years. Wisconsin is America's dairy heartland — 'America's Dairyland' is printed on the license plates! The Republican Party was founded in Ripon, Wisconsin in 1854, dedicated to stopping the spread of slavery. Wisconsin was a leader in progressive politics in the early 1900s, pioneering many social welfare programs copied by other states and countries.",
+funfact:"Wisconsin makes more cheese than any other state — about 3.4 billion pounds per year, over 25% of all the cheese made in America! That's why fans of Wisconsin sports teams are called 'Cheeseheads.'",
+parks:[{name:"Apostle Islands National Lakeshore",desc:"22 islands in Lake Superior with extraordinary sea caves, historic lighthouses, and spectacular ice caves in winter."},{name:"Ice Age National Scientific Reserve",desc:"Preserves dramatic landforms created by Ice Age glaciers — drumlins, kettles, and moraines."}],
+landmarks:[{name:"Wisconsin Dells",desc:"A gorgeous sandstone gorge on the Wisconsin River — now surrounded by world-class waterparks and tourist attractions!"},{name:"Lambeau Field",desc:"The legendary 'Frozen Tundra' home of the Packers — the only NFL team owned by its community (over 360,000 shareholders)!"}],
+quiz:[{q:"What dairy product is Wisconsin most famous for producing?",a:"Cheese",opts:["Cheese","Butter","Milk","Ice cream"]},{q:"The Republican Party was founded in which Wisconsin city in 1854?",a:"Ripon",opts:["Ripon","Madison","Milwaukee","Green Bay"]}],
+links:[{label:"NPS Wisconsin",url:"https://www.nps.gov/state/wi/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Wisconsin"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/wisconsin"}]},
+
+{id:"WY",name:"Wyoming",nick:"The Equality State",cap:"Cheyenne",year:1890,region:"West",emoji:"🦬",
+bird:"Western Meadowlark",birdEmoji:"🐦",flower:"Indian Paintbrush",flowerEmoji:"🌺",tree:"Plains Cottonwood",treeEmoji:"🌳",
+history:"Wyoming became the 44th state in 1890 and has the smallest population of any U.S. state! Wyoming was the first territory in the U.S. to give women the right to vote — in 1869, 51 years before the 19th Amendment gave all American women the vote! That's why it's called 'The Equality State.' Yellowstone, created in 1872, was the world's very first national park. Wyoming is home to vast ranches, wild mustangs, and some of North America's finest wildlife viewing.",
+funfact:"Wyoming was the first place in the United States to give women the right to vote — in 1869! It also elected the first female governor in U.S. history, Nellie Tayloe Ross, in 1924.",
+parks:[{name:"Yellowstone National Park",desc:"The world's first national park (1872) — geysers, hot springs, wolves, grizzly bears, and the largest bison herd in the U.S."},{name:"Grand Teton National Park",desc:"Jagged 13,000-foot peaks rising dramatically above Jackson Hole valley — with spectacular wildlife and scenery."}],
+landmarks:[{name:"Old Faithful Geyser",desc:"Erupts about every 90 minutes, shooting 3,700 to 8,400 gallons of boiling water up to 185 feet — reliably for over 150 years!"},{name:"Devils Tower National Monument",desc:"A 867-foot volcanic rock column sacred to many Native nations — and featured in the film Close Encounters!"}],
+quiz:[{q:"Wyoming was the first place in the U.S. to give women what right?",a:"The right to vote",opts:["The right to vote","The right to own land","The right to practice law","The right to run for office"]},{q:"Yellowstone is famous for being the world's first what?",a:"National park",opts:["National park","Wildlife refuge","World Heritage Site","Nature reserve"]}],
+links:[{label:"NPS Wyoming",url:"https://www.nps.gov/state/wy/"},{label:"Ducksters",url:"https://www.ducksters.com/geography/state.php?State=Wyoming"},{label:"Nat Geo Kids",url:"https://kids.nationalgeographic.com/geography/states/article/wyoming"}]}
+];
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let completed=JSON.parse(localStorage.getItem('ea_progress')||'[]');
+let currentRegion='All';
+let currentView='states';
+let quizQuestions=[];
+let quizIdx=0;
+let quizScore=0;
+let quizAnswered=false;
+
+function save(){localStorage.setItem('ea_progress',JSON.stringify(completed));}
+
+function updateProgressUI(){
+  const n=completed.length;
+  const pct=Math.round(n/50*100);
+  const w=n/50*100;
+  document.getElementById('miniBar').style.width=w+'%';
+  document.getElementById('miniPct').textContent=n+'/50';
+  if(document.getElementById('bigBar')){
+    document.getElementById('bigBar').style.width=w+'%';
+    document.getElementById('bigCount').textContent=n;
+    document.getElementById('bigPct').textContent=pct+'% complete';
+  }
+  document.querySelectorAll('.state-card').forEach(c=>{
+    const id=c.dataset.id;
+    if(completed.includes(id)){c.classList.add('done');c.querySelector('.done-badge').style.display='flex';}
+    else{c.classList.remove('done');c.querySelector('.done-badge').style.display='none';}
+  });
+}
+
+// ─── NAVIGATION ──────────────────────────────────────────────────────────────
+function showView(v){
+  currentView=v;
+  ['states','quiz','worksheets','progress'].forEach(x=>{
+    document.getElementById('view'+x.charAt(0).toUpperCase()+x.slice(1)).style.display=x===v?'block':'none';
+  });
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('controlsBar').style.display=v==='states'?'flex':'none';
+  if(v==='quiz')startQuiz();
+  if(v==='progress')renderProgressList();
+}
+
+// ─── GRID ─────────────────────────────────────────────────────────────────────
+function filterStates(){
+  const q=document.getElementById('searchInput').value.toLowerCase().trim();
+  const filtered=STATES.filter(s=>{
+    const inRegion=currentRegion==='All'||s.region===currentRegion;
+    if(!q)return inRegion;
+    const blob=(s.name+s.nick+s.cap+s.region+s.history+s.funfact+s.bird+s.flower+s.tree+
+      s.parks.map(p=>p.name+' '+p.desc).join(' ')+
+      s.landmarks.map(l=>l.name+' '+l.desc).join(' ')).toLowerCase();
+    return inRegion&&blob.includes(q);
+  });
+  renderGrid(filtered);
+}
+
+function setRegion(r,btn){
+  currentRegion=r;
+  document.querySelectorAll('.rgn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  filterStates();
+}
+
+function renderGrid(states){
+  const grid=document.getElementById('stateGrid');
+  const noR=document.getElementById('noResults');
+  document.getElementById('resultCount').textContent=states.length+' state'+(states.length!==1?'s':'')+' shown';
+  if(!states.length){grid.innerHTML='';noR.style.display='block';return;}
+  noR.style.display='none';
+  grid.innerHTML=states.map(s=>`
+    <div class="state-card" data-id="${s.id}" onclick="openDetail('${s.id}')" tabindex="0" onkeydown="if(event.key==='Enter')openDetail('${s.id}')">
+      <div class="card-emoji">${s.emoji}</div>
+      <div class="card-body">
+        <div class="done-badge" style="display:none">✓</div>
+        <div class="card-name">${s.name}</div>
+        <div class="card-nick">${s.nick}</div>
+        <div class="card-meta">📍 ${s.cap} · ${s.year}</div>
+        <span class="card-badge">${s.region}</span>
+      </div>
+    </div>`).join('');
+  updateProgressUI();
+}
+
+// ─── DETAIL ───────────────────────────────────────────────────────────────────
+function openDetail(id){
+  const s=STATES.find(x=>x.id===id);
+  if(!s)return;
+  const done=completed.includes(id);
+  document.getElementById('detailPanel').innerHTML=`
+    <div class="detail-hero">
+      <button class="detail-close" onclick="closeDetail()">✕</button>
+      <span class="detail-emoji">${s.emoji}</span>
+      <div class="detail-title">${s.name}</div>
+      <div class="detail-nick">${s.nick}</div>
+      <div class="detail-pills">
+        <span class="d-pill">📍 ${s.cap}</span>
+        <span class="d-pill">🗓 ${s.year}</span>
+        <span class="d-pill">🗺 ${s.region}</span>
+        <span class="d-pill">#${STATES.findIndex(x=>x.id===id)+1} of 50</span>
+      </div>
+    </div>
+    <div class="tab-bar">
+      <button class="tab active" onclick="switchTab(0,this)">📖 History</button>
+      <button class="tab" onclick="switchTab(1,this)">🌿 Nature</button>
+      <button class="tab" onclick="switchTab(2,this)">🐦 Symbols</button>
+      <button class="tab" onclick="switchTab(3,this)">🔗 Resources</button>
+    </div>
+    <div class="tab-content active">
+      <div class="section-label">
+        <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        Kid-Friendly History (Ages 8–10)
+      </div>
+      <p class="history-text">${s.history}</p>
+      <div class="funfact-box">⭐ <strong>Fun Fact:</strong> ${s.funfact}</div>
+    </div>
+    <div class="tab-content">
+      <div class="section-label">
+        <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22"/><path d="M10.65 11.89C8 13 5.9 16.18 3.82 21.34L5.71 22l.66-1.75a5.07 5.07 0 0 1 3.43-3.06l.58-.13"/><path d="M21 3C17.18 3.16 14.33 6.74 13.64 12.27C13.42 14 13.25 15.78 13.12 17.57"/><path d="M15 12a3 3 0 0 0-3 3"/></svg>
+        National Parks &amp; Nature
+      </div>
+      <div class="nature-grid">
+        ${s.parks.map(p=>`<div class="nature-card"><div class="nature-card-title">🏞 ${p.name}</div><div class="nature-card-desc">${p.desc}</div></div>`).join('')}
+      </div>
+      <div class="section-label" style="margin-top:1.25rem">
+        <svg viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+        Famous Landmarks
+      </div>
+      <ul class="landmark-list">
+        ${s.landmarks.map(l=>`<li><strong>${l.name}</strong><span>${l.desc}</span></li>`).join('')}
+      </ul>
+    </div>
+    <div class="tab-content">
+      <div class="section-label">🌿 Official State Symbols</div>
+      <div class="symbols-grid">
+        <div class="sym-card">
+          <span class="sym-emoji">${s.birdEmoji}</span>
+          <div class="sym-type">State Bird</div>
+          <div class="sym-name">${s.bird}</div>
+        </div>
+        <div class="sym-card">
+          <span class="sym-emoji">${s.flowerEmoji}</span>
+          <div class="sym-type">State Flower</div>
+          <div class="sym-name">${s.flower}</div>
+        </div>
+        <div class="sym-card">
+          <span class="sym-emoji">${s.treeEmoji}</span>
+          <div class="sym-type">State Tree</div>
+          <div class="sym-name">${s.tree}</div>
+        </div>
+      </div>
+    </div>
+    <div class="tab-content">
+      <div class="section-label">📚 Reference Links (Kid-Safe)</div>
+      <div class="link-row">
+        ${s.links.map(l=>`<a href="${l.url}" target="_blank" rel="noopener" class="ref-link">↗ ${l.label}</a>`).join('')}
+      </div>
+      <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border)">
+        <div class="section-label">⭐ Mark as Completed</div>
+        <button onclick="toggleDone('${s.id}',this)" style="padding:.55rem 1.25rem;background:${done?'var(--forest)':'var(--navy)'};color:#fff;border:none;border-radius:20px;cursor:pointer;font-size:.85rem;margin-top:.25rem">
+          ${done?'✓ Completed! (click to undo)':'Mark Lesson Complete ✓'}
+        </button>
+      </div>
+    </div>`;
+  document.getElementById('detailOverlay').style.display='flex';
+  document.body.style.overflow='hidden';
+}
+
+function closeDetail(){
+  document.getElementById('detailOverlay').style.display='none';
+  document.body.style.overflow='';
+}
+
+function switchTab(idx,btn){
+  const panel=document.getElementById('detailPanel');
+  panel.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===idx));
+  panel.querySelectorAll('.tab-content').forEach((c,i)=>c.classList.toggle('active',i===idx));
+}
+
+function toggleDone(id,btn){
+  if(completed.includes(id)){
+    completed=completed.filter(x=>x!==id);
+    btn.style.background='var(--navy)';
+    btn.textContent='Mark Lesson Complete ✓';
+  } else {
+    completed.push(id);
+    btn.style.background='var(--forest)';
+    btn.textContent='✓ Completed! (click to undo)';
+  }
+  save();
+  updateProgressUI();
+}
+
+function clearProgress(){
+  if(confirm('Reset all progress? This cannot be undone.')){completed=[];save();updateProgressUI();renderProgressList();}}
+
+// ─── PROGRESS LIST ────────────────────────────────────────────────────────────
+function renderProgressList(){
+  updateProgressUI();
+  document.getElementById('progressList').innerHTML=STATES.map(s=>{
+    const done=completed.includes(s.id);
+    return `<div class="progress-check">
+      <div class="check-box ${done?'checked':''}" onclick="toggleProgressItem('${s.id}',this)">${done?'✓':''}</div>
+      <span>${s.emoji} ${s.name}</span>
+      <span style="margin-left:auto;font-size:.75rem;color:var(--muted)">${s.cap}</span>
+    </div>`;
+  }).join('');
+}
+
+function toggleProgressItem(id,box){
+  if(completed.includes(id)){completed=completed.filter(x=>x!==id);box.classList.remove('checked');box.textContent='';}
+  else{completed.push(id);box.classList.add('checked');box.textContent='✓';}
+  save();updateProgressUI();
+}
+
+// ─── QUIZ ─────────────────────────────────────────────────────────────────────
+function startQuiz(){
+  quizQuestions=[];
+  STATES.forEach(s=>{if(s.quiz)s.quiz.forEach(q=>quizQuestions.push({...q,state:s.name}));});
+  quizQuestions=quizQuestions.sort(()=>Math.random()-.5).slice(0,20);
+  quizIdx=0;quizScore=0;quizAnswered=false;
+  renderQuiz();
+}
+
+function renderQuiz(){
+  const c=document.getElementById('quizContainer');
+  if(quizIdx>=quizQuestions.length){
+    const pct=Math.round(quizScore/quizQuestions.length*100);
+    const msgs=['Great start! Keep exploring!','Good work! Keep learning!','Nice job! You know your states!','Excellent! Almost a geography genius!','Perfect score! State expert! 🏆'];
+    const grade=Math.min(4,Math.floor(pct/25));
+    c.innerHTML=`<div class="quiz-score">
+      <span class="score-num">${quizScore}/${quizQuestions.length}</span>
+      <div style="font-size:2rem;margin-bottom:.5rem">${pct>=90?'🏆':pct>=70?'⭐':pct>=50?'👍':'📚'}</div>
+      <div class="score-msg">${msgs[grade]}</div>
+      <div style="font-size:.82rem;color:var(--muted);margin-top:.5rem">${pct}% correct</div>
+      <button class="quiz-restart" onclick="startQuiz()">Try Again 🔄</button>
+    </div>`;
+    return;
+  }
+  const q=quizQuestions[quizIdx];
+  const shuffled=[...q.opts].sort(()=>Math.random()-.5);
+  c.innerHTML=`
+    <div class="quiz-header">Quiz — Question ${quizIdx+1} of ${quizQuestions.length}</div>
+    <div class="quiz-sub">Score: ${quizScore} correct</div>
+    <div class="quiz-progress"><div class="quiz-fill" style="width:${(quizIdx/quizQuestions.length*100)}%"></div></div>
+    <div class="quiz-q">${q.q}</div>
+    <div class="quiz-opts">
+      ${shuffled.map(opt=>`<button class="quiz-opt" onclick="answerQuiz('${opt.replace(/'/g,"&#39;")}','${q.a.replace(/'/g,"&#39;")}',this)">${opt}</button>`).join('')}
+    </div>
+    <div id="quizFeedback"></div>
+    <button class="quiz-next" id="quizNextBtn" style="display:none" onclick="nextQuestion()">Next Question →</button>`;
+}
+
+function answerQuiz(chosen,correct,btn){
+  if(quizAnswered)return;
+  quizAnswered=true;
+  document.querySelectorAll('.quiz-opt').forEach(b=>{b.disabled=true;if(b.textContent.trim()===correct)b.classList.add('correct');});
+  const right=chosen===correct;
+  if(right)quizScore++;
+  else btn.classList.add('wrong');
+  const fb=document.getElementById('quizFeedback');
+  fb.className='quiz-feedback '+(right?'right':'wrong');
+  fb.textContent=right?'✓ Correct! Well done!':'✗ Not quite — the answer was: '+correct;
+  document.getElementById('quizNextBtn').style.display='block';
+}
+
+function nextQuestion(){quizIdx++;quizAnswered=false;renderQuiz();}
+
+// ─── WORKSHEETS ───────────────────────────────────────────────────────────────
+function printWorksheet(type){
+  const w=window.open('','_blank');
+  let html='';
+  if(type==='fill'){
+    const items=[
+      {q:"The capital of California is ___________.",a:"Sacramento"},
+      {q:"Alaska was purchased from ___________ in 1867.",a:"Russia"},
+      {q:"The ___________ are the world's tallest trees, found in California.",a:"Coast Redwoods"},
+      {q:"Texas was an independent country called the Republic of ___________ from 1836-1845.",a:"Texas"},
+      {q:"The Grand Canyon is located in the state of ___________.",a:"Arizona"},
+      {q:"Rosa Parks sparked the Montgomery Bus Boycott in the state of ___________.",a:"Alabama"},
+      {q:"Hawaii became the ___________ state in 1959.",a:"50th"},
+      {q:"The ___________ is the world's longest known cave system, located in Kentucky.",a:"Mammoth Cave"},
+      {q:"Vermont was the first state to ban ___________ in its 1777 constitution.",a:"slavery"},
+      {q:"The Wright Brothers made the first powered airplane flight at ___________ in North Carolina.",a:"Kitty Hawk"},
+      {q:"The capital of Florida is ___________.",a:"Tallahassee"},
+      {q:"Nebraska is the only state with a ___________ (one-house) legislature.",a:"unicameral"},
+      {q:"The deepest lake in the United States is ___________ in Oregon.",a:"Crater Lake"},
+      {q:"The Gateway Arch, located in ___________, is 630 feet tall.",a:"St. Louis, Missouri"},
+      {q:"Mount Rushmore is located in the ___________ Hills of South Dakota.",a:"Black"},
+      {q:"New Hampshire's state motto is '___________'.",a:"Live Free or Die"},
+      {q:"The Battle of the Alamo took place in San Antonio, ___________.",a:"Texas"},
+      {q:"Wyoming was the first place in the U.S. to give women the right to ___________.",a:"vote"},
+      {q:"Louisiana divides its counties into ___________ instead.",a:"parishes"},
+      {q:"The ___________ River begins in Minnesota as a tiny stream you can almost step across.",a:"Mississippi"}
+    ];
+    html=`<!DOCTYPE html><html><head><title>Fill-in-the-Blank Worksheet</title><style>
+body{font-family:Arial,sans-serif;margin:1.5in 1in;font-size:12pt;line-height:1.8}
+h1{font-size:16pt;text-align:center;margin-bottom:4px}
+h2{font-size:11pt;text-align:center;color:#555;margin-bottom:20px;font-weight:normal}
+.q{margin:10px 0;padding:6px 0;border-bottom:1px dotted #ccc}
+.num{font-weight:bold;margin-right:6px}
+.ans{font-size:8pt;color:#888;margin-left:8px}
+.name-line{margin-bottom:24px;font-size:11pt}
+@media print{.ans{display:none}}
+</style></head><body>
+<h1>🇺🇸 Explore America – Fill-in-the-Blank</h1>
+<h2>State Facts Worksheet – Ages 8–10</h2>
+<div class="name-line">Name: _________________________________ Date: ______________ Score: ____/20</div>
+<p style="font-size:10pt;color:#555;margin-bottom:16px"><em>Fill in each blank with the correct word or phrase. Use your State Book to help!</em></p>
+${items.map((item,i)=>`<div class="q"><span class="num">${i+1}.</span>${item.q}<span class="ans">[${item.a}]</span></div>`).join('')}
+<div style="margin-top:24px;padding-top:16px;border-top:2px solid #333;font-size:9pt;color:#666;text-align:center">Explore America Homeschool Series • All 50 States</div>
+</body></html>`;
+  }else if(type==='match'){
+    const pairs=[
+      ["Alabama","Montgomery","Yellowhammer"],["Alaska","Juneau","Willow Ptarmigan"],["Arizona","Phoenix","Cactus Wren"],
+      ["Arkansas","Little Rock","Mockingbird"],["California","Sacramento","California Quail"],["Colorado","Denver","Lark Bunting"],
+      ["Connecticut","Hartford","American Robin"],["Delaware","Dover","Blue Hen Chicken"],["Florida","Tallahassee","Northern Mockingbird"],
+      ["Georgia","Atlanta","Brown Thrasher"],["Hawaii","Honolulu","Nene"],["Idaho","Boise","Mountain Bluebird"],
+      ["Illinois","Springfield","Northern Cardinal"],["Indiana","Indianapolis","Northern Cardinal"],["Iowa","Des Moines","Eastern Goldfinch"],
+      ["Kansas","Topeka","Western Meadowlark"],["Kentucky","Frankfort","Kentucky Cardinal"],["Louisiana","Baton Rouge","Brown Pelican"],
+      ["Maine","Augusta","Black-capped Chickadee"],["Maryland","Annapolis","Baltimore Oriole"],["Massachusetts","Boston","Black-capped Chickadee"],
+      ["Michigan","Lansing","American Robin"],["Minnesota","Saint Paul","Common Loon"],["Mississippi","Jackson","Mockingbird"],
+      ["Missouri","Jefferson City","Eastern Bluebird"]
+    ];
+    html=`<!DOCTYPE html><html><head><title>Match the State Worksheet</title><style>
+body{font-family:Arial,sans-serif;margin:1in .75in;font-size:11pt}
+h1{font-size:15pt;text-align:center;margin-bottom:4px}
+h2{font-size:10pt;text-align:center;color:#555;margin-bottom:14px;font-weight:normal}
+table{width:100%;border-collapse:collapse;font-size:10pt}
+th{background:#0D1B2A;color:white;padding:6px 10px;text-align:left}
+td{padding:5px 10px;border-bottom:1px solid #ddd}
+tr:nth-child(even)td{background:#f8f8f8}
+.name-line{margin-bottom:18px}
+</style></head><body>
+<h1>🗺 Explore America – State Match</h1>
+<h2>Capitals &amp; State Birds – First 25 States (A–M)</h2>
+<div class="name-line">Name: _________________________________ Date: ______________</div>
+<p style="font-size:9pt;color:#555;margin-bottom:12px"><em>Study the table, then cover the right columns and quiz yourself!</em></p>
+<table><thead><tr><th>State</th><th>Capital City</th><th>State Bird</th></tr></thead><tbody>
+${pairs.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}
+</tbody></table>
+<p style="margin-top:14px;font-size:9pt;color:#666;font-style:italic">Tip: Cover the capital and bird columns with a piece of paper and test your memory!</p>
+</body></html>`;
+  }else if(type==='research'){
+    html=`<!DOCTYPE html><html><head><title>State Research Report</title><style>
+body{font-family:Arial,sans-serif;margin:1in;font-size:12pt;line-height:1.6}
+h1{font-size:16pt;text-align:center;border-bottom:3px solid #0D1B2A;padding-bottom:8px;margin-bottom:6px}
+h2{font-size:10pt;text-align:center;color:#555;font-weight:normal;margin-bottom:20px}
+.field{margin:14px 0}
+label{font-weight:bold;font-size:10pt;display:block;margin-bottom:3px;color:#0D1B2A}
+.line{border-bottom:1px solid #999;min-height:22px;margin-bottom:2px}
+.box{border:1px solid #999;min-height:80px;padding:6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.sym-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+</style></head><body>
+<h1>🔍 State Research Report</h1>
+<h2>Explore America Homeschool Series</h2>
+<div class="field"><label>State Name:</label><div class="line"></div></div>
+<div class="field"><label>State Nickname:</label><div class="line"></div></div>
+<div class="row2">
+  <div class="field"><label>Capital City:</label><div class="line"></div></div>
+  <div class="field"><label>Year of Statehood:</label><div class="line"></div></div>
+</div>
+<div class="field"><label>Region (Northeast / South / Midwest / West):</label><div class="line"></div></div>
+<div class="sym-row">
+  <div class="field"><label>State Bird:</label><div class="line"></div></div>
+  <div class="field"><label>State Flower:</label><div class="line"></div></div>
+  <div class="field"><label>State Tree:</label><div class="line"></div></div>
+</div>
+<div class="field"><label>History (write 3–4 sentences about important events):</label><div class="box"></div></div>
+<div class="field"><label>Famous Landmark (describe one famous place):</label><div class="box"></div></div>
+<div class="row2">
+  <div class="field"><label>National Park:</label><div class="box"></div></div>
+  <div class="field"><label>Fun Fact (something surprising!):</label><div class="box"></div></div>
+</div>
+<div class="field"><label>Draw or describe the state's shape:</label><div class="box" style="min-height:100px"></div></div>
+<div class="field"><label>What I found most interesting about this state:</label><div class="box"></div></div>
+<div style="margin-top:20px;font-size:9pt;color:#888;text-align:center">Explore America Homeschool Series • All 50 States</div>
+</body></html>`;
+  }else if(type==='nature'){
+    const items=[
+      {state:"Alabama",bird:"Yellowhammer",flower:"Camellia",tree:"Longleaf Pine"},
+      {state:"Alaska",bird:"Willow Ptarmigan",flower:"Forget-Me-Not",tree:"Sitka Spruce"},
+      {state:"Arizona",bird:"Cactus Wren",flower:"Saguaro Cactus Blossom",tree:"Palo Verde"},
+      {state:"Arkansas",bird:"Mockingbird",flower:"Apple Blossom",tree:"Loblolly Pine"},
+      {state:"California",bird:"California Quail",flower:"California Poppy",tree:"Coast Redwood"},
+      {state:"Colorado",bird:"Lark Bunting",flower:"Rocky Mountain Columbine",tree:"Colorado Blue Spruce"},
+      {state:"Connecticut",bird:"American Robin",flower:"Mountain Laurel",tree:"White Oak"},
+      {state:"Delaware",bird:"Blue Hen Chicken",flower:"Peach Blossom",tree:"American Holly"},
+      {state:"Florida",bird:"Northern Mockingbird",flower:"Orange Blossom",tree:"Sabal Palm"},
+      {state:"Georgia",bird:"Brown Thrasher",flower:"Cherokee Rose",tree:"Southern Live Oak"},
+      {state:"Hawaii",bird:"Nene (Hawaiian Goose)",flower:"Yellow Hibiscus",tree:"Kukui (Candlenut)"},
+      {state:"Idaho",bird:"Mountain Bluebird",flower:"Syringa",tree:"Western White Pine"},
+      {state:"Illinois",bird:"Northern Cardinal",flower:"Violet",tree:"White Oak"},
+      {state:"Indiana",bird:"Northern Cardinal",flower:"Peony",tree:"Tulip Tree"},
+      {state:"Iowa",bird:"Eastern Goldfinch",flower:"Wild Prairie Rose",tree:"Bur Oak"},
+      {state:"Kansas",bird:"Western Meadowlark",flower:"Sunflower",tree:"Cottonwood"},
+      {state:"Kentucky",bird:"Kentucky Cardinal",flower:"Goldenrod",tree:"Tulip Poplar"},
+      {state:"Louisiana",bird:"Brown Pelican",flower:"Magnolia",tree:"Bald Cypress"},
+      {state:"Maine",bird:"Black-capped Chickadee",flower:"White Pine Tassel",tree:"Eastern White Pine"},
+      {state:"Maryland",bird:"Baltimore Oriole",flower:"Black-eyed Susan",tree:"White Oak"},
+    ];
+    html=`<!DOCTYPE html><html><head><title>State Symbols Worksheet</title><style>
+body{font-family:Arial,sans-serif;margin:.75in;font-size:11pt}
+h1{font-size:15pt;text-align:center;margin-bottom:4px}
+h2{font-size:10pt;text-align:center;color:#555;font-weight:normal;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:9.5pt}
+th{background:#2D6A4F;color:white;padding:5px 8px;text-align:left}
+td{padding:4px 8px;border-bottom:1px solid #ddd}
+tr:nth-child(even)td{background:#E8F5EE}
+</style></head><body>
+<h1>🌿 State Symbols Reference — Birds, Flowers &amp; Trees</h1>
+<h2>First 20 States (A–M) • Explore America Homeschool Series</h2>
+<p style="font-size:9pt;color:#555;margin-bottom:10px"><em>Study this table, then cover columns and quiz yourself. Can you match each state to its symbols?</em></p>
+<table><thead><tr><th>State</th><th>State Bird</th><th>State Flower</th><th>State Tree</th></tr></thead><tbody>
+${items.map(r=>`<tr><td><b>${r.state}</b></td><td>${r.bird}</td><td>${r.flower}</td><td>${r.tree}</td></tr>`).join('')}
+</tbody></table>
+</body></html>`;
+  }else if(type==='map'){
+    html=`<!DOCTYPE html><html><head><title>U.S. Map Activity</title><style>
+body{font-family:Arial,sans-serif;margin:1in;font-size:11pt}
+h1{font-size:15pt;text-align:center;margin-bottom:4px}
+h2{font-size:10pt;text-align:center;color:#555;font-weight:normal;margin-bottom:16px}
+.instructions{background:#E6F1FB;border-left:4px solid #1A6FA8;padding:10px 14px;margin-bottom:16px;font-size:10pt}
+.map-placeholder{border:2px solid #999;min-height:380px;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#f5f5f0;margin-bottom:16px;border-radius:4px}
+.tasks{font-size:10pt}
+.tasks li{margin:8px 0;padding:4px 0}
+.color-key{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.color-item{display:flex;align-items:center;gap:6px;font-size:9pt}
+.swatch{width:20px;height:14px;border:1px solid #888;border-radius:2px}
+</style></head><body>
+<h1>🗺 U.S. Map Activity – Label &amp; Color by Region</h1>
+<h2>Explore America Homeschool Series</h2>
+<div class="instructions">
+<b>Instructions:</b> Use a U.S. blank map (available at enchantedlearning.com or printfreemaps.com). Then:<br>
+1. Color each state using the region colors below<br>
+2. Write the state abbreviation and capital city for the 10 starred states<br>
+3. Answer the questions at the bottom of the page
+</div>
+<div class="map-placeholder">
+<div style="font-size:32px;margin-bottom:8px">🗺</div>
+<div style="color:#666;font-size:10pt;text-align:center">Attach or draw your blank U.S. map here<br><span style="font-size:9pt">Print a free one at: printfreemaps.com/USA</span></div>
+</div>
+<div class="color-key">
+<div class="color-item"><div class="swatch" style="background:#B5D4F4"></div>Northeast</div>
+<div class="color-item"><div class="swatch" style="background:#F5C4B3"></div>South</div>
+<div class="color-item"><div class="swatch" style="background:#FAC775"></div>Midwest</div>
+<div class="color-item"><div class="swatch" style="background:#9FE1CB"></div>West</div>
+</div>
+<div class="tasks"><b>Label these 10 states and their capitals (★ = label it!):</b>
+<ol>
+<li>★ California — Capital: _______________ </li>
+<li>★ Texas — Capital: _______________ </li>
+<li>★ New York — Capital: _______________ </li>
+<li>★ Florida — Capital: _______________ </li>
+<li>★ Alaska — Capital: _______________ </li>
+<li>★ Hawaii — Capital: _______________ </li>
+<li>★ Illinois — Capital: _______________ </li>
+<li>★ Montana — Capital: _______________ </li>
+<li>★ Virginia — Capital: _______________ </li>
+<li>★ Maine — Capital: _______________ </li>
+</ol></div>
+<div style="margin-top:12px;font-size:9pt;color:#888;text-align:center">Explore America Homeschool Series • All 50 States</div>
+</body></html>`;
+  }
+  w.document.write(html);
+  w.document.close();
+  setTimeout(()=>w.print(),600);
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+renderGrid(STATES);
+updateProgressUI();
+</script>
+</body>
+</html>
